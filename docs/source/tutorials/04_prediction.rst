@@ -13,7 +13,7 @@ Here we call the necessary functions.
 .. code-block:: python
    
    from detectree2.preprocessing.tiling import tile_data
-   from detectree2.models.outputs import project_to_geojson, stitch_crowns, clean_crowns
+   from detectree2.models.outputs import project_to_geojson, stitch_crowns, clean_crowns, post_clean
    from detectree2.models.predict import predict_on_data
    from detectree2.models.train import setup_cfg
    from detectron2.engine import DefaultPredictor
@@ -84,6 +84,28 @@ and is considered a tunable parameter.
 .. code-block:: python
    
    clean = clean[clean["Confidence_score"] > 0.5] # step included for illustration - can be done in clean_crowns func
+
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+Filling Gaps with post_clean
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+``clean_crowns`` aggressively removes overlapping predictions, which can leave gaps where valid crowns were discarded.
+The ``post_clean`` function iteratively fills these gaps by adding back crowns from the original (unclean) set that do
+not significantly overlap with the cleaned crowns. It uses a lower IoU threshold (default 0.3) to be more permissive
+and repeats until no new crowns are added.
+
+.. code-block:: python
+   
+   clean = post_clean(crowns, clean, iou_threshold=0.3)
+
+This is especially useful for dense canopies where adjacent crowns can have moderate overlap. The function will print
+progress for each iteration, showing how many crowns were added per round. It typically converges within 2-3 rounds.
+
+You can control the maximum number of iterations with the ``max_iterations`` parameter (default 5):
+
+.. code-block:: python
+   
+   clean = post_clean(crowns, clean, iou_threshold=0.3, max_iterations=3)
 
 The outputted crown polygons will have many vertices because they are generated from a mask which is pixelwise. If you
 will need to edit the crowns in QGIS it is best to simplify them to a reasonable number of vertices. This can be done

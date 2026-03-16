@@ -82,6 +82,74 @@ dtype_map = {
 }
 
 
+def get_gsd(img_path: str) -> Tuple[float, float]:
+    """Return the ground sampling distance (GSD) of a raster.
+
+    The GSD is derived from the raster's affine transform and reported in the
+    CRS's linear unit (typically metres for UTM projections).
+
+    Args:
+        img_path: Path to the raster file (e.g. an orthomosaic).
+
+    Returns:
+        ``(gsd_x, gsd_y)`` in CRS units.
+    """
+    with rasterio.open(img_path) as src:
+        t = src.transform
+        return abs(t[0]), abs(t[4])
+
+
+def tile_info(
+    img_path: str,
+    tile_width: int = 200,
+    tile_height: int = 200,
+    buffer: int = 30,
+    model_input_px: int = 1024,
+) -> Dict[str, Any]:
+    """Summarise the relationship between tiling parameters, GSD, and model input.
+
+    Helps navigate the trade-off between ground coverage (fewer edge effects)
+    and spatial detail (less downsampling).  All lengths are in the raster's CRS
+    unit (typically metres for UTM).
+
+    Args:
+        img_path: Path to the raster file.
+        tile_width: Tile width in CRS units (metres).
+        tile_height: Tile height in CRS units (metres).
+        buffer: Overlap buffer added to each side, in CRS units.
+        model_input_px: Target model input size in pixels (e.g. 1024).
+
+    Returns:
+        A dict with keys:
+
+        - ``gsd`` -- ground sampling distance ``(gsd_x, gsd_y)``
+        - ``tile_px`` -- tile pixel dimensions ``(width_px, height_px)``
+        - ``ground_coverage_m`` -- total tile extent including buffer
+          ``(width_m, height_m)``
+        - ``downsample_factor`` -- ratio of the larger tile dimension to
+          *model_input_px* (1.0 means no downsampling)
+        - ``effective_gsd_at_model`` -- GSD after downsampling to the model
+          input size
+        - ``model_input_px`` -- the target model input size (for reference)
+    """
+    gsd_x, gsd_y = get_gsd(img_path)
+    total_width_m = tile_width + 2 * buffer
+    total_height_m = tile_height + 2 * buffer
+    tile_w_px = int(round(total_width_m / gsd_x))
+    tile_h_px = int(round(total_height_m / gsd_y))
+    ds_factor = max(tile_w_px, tile_h_px) / model_input_px
+    eff_gsd = max(gsd_x, gsd_y) * ds_factor
+
+    return {
+        "gsd": (gsd_x, gsd_y),
+        "tile_px": (tile_w_px, tile_h_px),
+        "ground_coverage_m": (total_width_m, total_height_m),
+        "downsample_factor": round(ds_factor, 2),
+        "effective_gsd_at_model": round(eff_gsd, 4),
+        "model_input_px": model_input_px,
+    }
+
+
 def get_features(gdf: gpd.GeoDataFrame):
     """Function to parse features from GeoDataFrame in such a manner that rasterio wants them.
 
@@ -915,6 +983,17 @@ def tile_data(
     tilename = Path(img_path).stem
     with rasterio.open(img_path) as data:
         crs = data.crs.to_epsg()  # Update CRS handling to avoid deprecated syntax
+
+    gsd_x, gsd_y = get_gsd(img_path)
+    total_w = tile_width + 2 * buffer
+    total_h = tile_height + 2 * buffer
+    tile_w_px = int(round(total_w / gsd_x))
+    tile_h_px = int(round(total_h / gsd_y))
+    logger.info(
+        "Tiling at GSD=%.2fm, tile extent=%dm (%dm + 2x%dm buffer), "
+        "tile pixels ~%dx%d",
+        max(gsd_x, gsd_y), total_w, tile_width, buffer, tile_w_px, tile_h_px,
+    )
 
     tile_coordinates = _calculate_tile_placements(img_path, buffer, tile_width, tile_height, crowns, tile_placement,
                                                   overlapping_tiles, full_coverage=full_coverage)

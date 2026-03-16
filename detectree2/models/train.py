@@ -76,7 +76,7 @@ class FlexibleDatasetMapper(DatasetMapper):
         logger (Logger): Logger instance for logging messages.
     """
 
-    def __init__(self, cfg, is_train=True, augmentations=None):
+    def __init__(self, cfg, is_train=True, augmentations=None, recompute_boxes=False):
         if augmentations is None:
             augmentations = []
 
@@ -89,7 +89,7 @@ class FlexibleDatasetMapper(DatasetMapper):
                          instance_mask_format=cfg.INPUT.MASK_FORMAT,
                          keypoint_hflip_indices=None,
                          precomputed_proposal_topk=None,
-                         recompute_boxes=False)
+                         recompute_boxes=recompute_boxes)
         self.cfg = cfg
         self.is_train = is_train
         self.logger = logging.getLogger(__name__)
@@ -505,22 +505,30 @@ class MyTrainer(DefaultTrainer):
             # at the next iteration
             self.start_iter = self.iter + 1
 
-        # Early guard for MS: expected channels vs model conv1
-        try:
-            desired_channels = int(getattr(self.cfg.INPUT, "NUM_IN_CHANNELS", 3))
-            model_in_channels = int(self.model.backbone.bottom_up.stem.conv1.weight.shape[1])
-        except Exception:
-            desired_channels = 3
-            model_in_channels = 3
+        # The conv1 channel-check and weight-patching logic below only applies to
+        # ResNet-based backbones.  ViT backbones (e.g. DINOv2 ViTDet) do not have
+        # backbone.bottom_up.stem.conv1, so we skip this block for them.
+        _is_resnet_backbone = hasattr(self.model, "backbone") and hasattr(
+            getattr(self.model.backbone, "bottom_up", None), "stem"
+        )
 
-        if self.cfg.IMGMODE == "ms" and desired_channels != model_in_channels:
-            raise RuntimeError(
-                f"Input channel mismatch: cfg expects {desired_channels} bands for multispectral input, "
-                f"but model conv1 expects {model_in_channels}. Please adapt the backbone's first conv to "
-                f"{desired_channels} channels or use 3-band inputs."
-            )
+        if _is_resnet_backbone:
+            # Early guard for MS: expected channels vs model conv1
+            try:
+                desired_channels = int(getattr(self.cfg.INPUT, "NUM_IN_CHANNELS", 3))
+                model_in_channels = int(self.model.backbone.bottom_up.stem.conv1.weight.shape[1])
+            except Exception:
+                desired_channels = 3
+                model_in_channels = 3
 
-        if self.cfg.MODEL.WEIGHTS:
+            if self.cfg.IMGMODE == "ms" and desired_channels != model_in_channels:
+                raise RuntimeError(
+                    f"Input channel mismatch: cfg expects {desired_channels} bands for multispectral input, "
+                    f"but model conv1 expects {model_in_channels}. Please adapt the backbone's first conv to "
+                    f"{desired_channels} channels or use 3-band inputs."
+                )
+
+        if self.cfg.MODEL.WEIGHTS and _is_resnet_backbone:
             device = self.model.backbone.bottom_up.stem.conv1.weight.device
             req_grad = self.model.backbone.bottom_up.stem.conv1.weight.requires_grad
             d_type = self.model.backbone.bottom_up.stem.conv1.weight.dtype
@@ -592,31 +600,12 @@ class MyTrainer(DefaultTrainer):
         """
         hooks = super().build_hooks()
 
-        # Determine the appropriate resize strategy based on the configuration
-        if self.cfg.RESIZE == "random":
-            size = None
-            # Attempt to determine the image size from the training dataset
-            for i, datas in enumerate(DatasetCatalog.get(self.cfg.DATASETS.TRAIN[0])):
-                location = datas['file_name']
-                try:
-                    # Attempt to read the image with OpenCV (for RGB images)
-                    img = cv2.imread(location)
-                    if img is not None:
-                        size = img.shape[0]
-                    else:
-                        # Fall back to rasterio for multi-band images
-                        with rasterio.open(location) as src:
-                            size = src.height  # Assuming square images
-                except Exception as e:
-                    # Handle any errors that occur during loading
-                    print(f"Error loading image {location}: {e}")
-                    continue
-                break
-            # Define augmentation based on the determined size
-            augmentations = [T.ResizeShortestEdge([size, size], size + 300)]
-        else:
-            # Use fixed size resizing as a default
-            augmentations = [T.ResizeShortestEdge([1000, 1000], 1333)]
+        # Validation always uses a deterministic, config-based resize
+        eval_min = getattr(self.cfg.INPUT, "MIN_SIZE_TRAIN", 1000)
+        if isinstance(eval_min, (list, tuple)):
+            eval_min = eval_min[0] if len(eval_min) > 0 else 1000
+        eval_max = getattr(self.cfg.INPUT, "MAX_SIZE_TRAIN", int(eval_min * 1.333))
+        augmentations = [T.ResizeShortestEdge([eval_min, eval_min], eval_max)]
 
         if self.cfg.VALIDATION_VIS_PERIOD != 0:
             hooks.insert(
@@ -673,34 +662,45 @@ class MyTrainer(DefaultTrainer):
             ])
 
         # Add resizing augmentations based on the resize strategy
-        if cfg.RESIZE == "fixed":
-            augmentations.append(T.ResizeShortestEdge([1000, 1000], 1333))
-        elif cfg.RESIZE == "random":
-            size = None
-            for i, datas in enumerate(DatasetCatalog.get(cfg.DATASETS.TRAIN[0])):
-                location = datas['file_name']
-                try:
-                    # Try to read with cv2 (for RGB images)
-                    img = cv2.imread(location)
-                    if img is not None:
-                        size = img.shape[0]
-                    else:
-                        # Fall back to rasterio for multi-band images
-                        with rasterio.open(location) as src:
-                            size = src.height  # Assuming square images
-                except Exception as e:
-                    # Handle any errors that occur during loading
-                    print(f"Error loading image {location}: {e}")
-                    continue
-                break
+        min_size = getattr(cfg.INPUT, "MIN_SIZE_TRAIN", 1000)
+        if isinstance(min_size, (list, tuple)):
+            min_size = min_size[0] if len(min_size) > 0 else 1000
+        max_size = getattr(cfg.INPUT, "MAX_SIZE_TRAIN", int(min_size * 1.333))
 
-            if size:
-                print("ADD RANDOM RESIZE WITH SIZE = ", size)
-                augmentations.append(T.ResizeScale(0.6, 1.4, size, size))
+        is_vitdet = cfg.MODEL.BACKBONE.NAME == "build_vitdet_dinov2_backbone"
+        recompute_boxes = False
+
+        if cfg.RESIZE == "fixed":
+            augmentations.append(T.ResizeShortestEdge([min_size, min_size], max_size))
+        elif cfg.RESIZE in ("random", "rand_fixed"):
+            if cfg.RESIZE == "random":
+                size = None
+                for i, datas in enumerate(DatasetCatalog.get(cfg.DATASETS.TRAIN[0])):
+                    location = datas['file_name']
+                    try:
+                        img = cv2.imread(location)
+                        if img is not None:
+                            size = img.shape[0]
+                        else:
+                            with rasterio.open(location) as src:
+                                size = src.height
+                    except Exception as e:
+                        print(f"Error loading image {location}: {e}")
+                        continue
+                    break
+                if size is None:
+                    raise ValueError("Failed to determine image size for random resize")
+                target = size
             else:
-                raise ValueError("Failed to determine image size for random resize")
-        elif cfg.RESIZE == "rand_fixed":
-            augmentations.append(T.ResizeScale(0.6, 1.4, 1000, 1000))
+                target = min_size
+
+            augmentations.append(T.ResizeScale(0.6, 1.4, target, target))
+
+            if is_vitdet:
+                augmentations.append(
+                    T.FixedSizeCrop(crop_size=(min_size, min_size), pad=False)
+                )
+                recompute_boxes = True
 
         return build_detection_train_loader(
             cfg,
@@ -708,6 +708,7 @@ class MyTrainer(DefaultTrainer):
                 cfg,
                 is_train=True,
                 augmentations=augmentations,
+                recompute_boxes=recompute_boxes,
             ),
         )
 
@@ -1008,6 +1009,8 @@ def setup_cfg(
     num_bands=3,
     class_mapping_file=None,
     visualize_training=False,
+    backbone: str = "resnet",
+    vitdet_img_size: int = 1008,
 ):
     """Set up config object # noqa: D417.
 
@@ -1034,6 +1037,11 @@ def setup_cfg(
         num_bands: number of bands in the image
         class_mapping_file: path to class mapping file
         visualize_training: whether to visualize training. Images can be accessed via TensorBoard
+        backbone: backbone architecture to use. "resnet" for the default R-101-FPN,
+            or "vitdet_dinov2" for DINOv2 ViT-L/14 with SimpleFeaturePyramid.
+        vitdet_img_size: input resolution for the ViTDet backbone. Must be a
+            multiple of 16.  Default 1008 (nearest multiple of 16 to 1000).
+            Gradient checkpointing is auto-enabled when >= 1008.
     """
 
     # Load the class mapping if provided
@@ -1046,6 +1054,22 @@ def setup_cfg(
     # Validate the resize parameter
     if resize not in {"fixed", "random", "rand_fixed"}:
         raise ValueError(f"Invalid resize option '{resize}'. Must be 'fixed', 'random', or 'rand_fixed'.")
+
+    if backbone not in {"resnet", "vitdet_dinov2"}:
+        raise ValueError(f"Invalid backbone '{backbone}'. Must be 'resnet' or 'vitdet_dinov2'.")
+
+    if backbone == "vitdet_dinov2":
+        if vitdet_img_size % 16 != 0:
+            raise ValueError(
+                f"vitdet_img_size must be divisible by the patch size (16), "
+                f"got {vitdet_img_size}."
+            )
+        if vitdet_img_size % 112 != 0:
+            logging.getLogger(__name__).warning(
+                "vitdet_img_size=%d is not a multiple of 112 (lcm of patch_size=16 "
+                "and window_size=14). Recommended values: 672, 784, 896, 1008, 1120.",
+                vitdet_img_size,
+            )
 
     cfg = get_cfg()
     cfg.merge_from_file(model_zoo.get_config_file(base_model))
@@ -1074,9 +1098,59 @@ def setup_cfg(
     cfg.TEST.EVAL_PERIOD = eval_period
     cfg.RESIZE = resize
     cfg.INPUT.MIN_SIZE_TRAIN = 1000
+    cfg.INPUT.MAX_SIZE_TRAIN = 1333
+    cfg.INPUT.MIN_SIZE_TEST = 1000
+    cfg.INPUT.MAX_SIZE_TEST = 1333
     cfg.IMGMODE = imgmode  # "rgb" or "ms" (multispectral)
     # Track intended input channels for early validation
     cfg.INPUT.NUM_IN_CHANNELS = num_bands
+
+    # --- DINOv2 ViTDet backbone configuration ---
+    if backbone == "vitdet_dinov2":
+        # Trigger backbone registration
+        import detectree2.models.backbone_dinov2  # noqa: F401
+
+        cfg.MODEL.BACKBONE.NAME = "build_vitdet_dinov2_backbone"
+        cfg.MODEL.BACKBONE.FREEZE_AT = 0  # Not applicable to ViT
+
+        # DINOv2 uses ImageNet RGB normalisation (0-255 scale)
+        cfg.MODEL.PIXEL_MEAN = [123.675, 116.28, 103.53]
+        cfg.MODEL.PIXEL_STD = [58.395, 57.12, 57.375]
+        cfg.INPUT.FORMAT = "RGB"
+
+        # Keep MODEL.WEIGHTS pointing to the COCO checkpoint so that the
+        # RPN, box head, and mask head are initialized from COCO-pretrained
+        # weights (the checkpointer will skip mismatched backbone keys).
+        # DINOv2 backbone weights are loaded separately by the builder.
+        # Only override MODEL.WEIGHTS if the user explicitly provides one.
+        if update_model is not None:
+            cfg.MODEL.WEIGHTS = update_model
+
+        # ViT config keys consumed by build_vitdet_dinov2_backbone
+        import types
+
+        cfg.MODEL.VIT = types.SimpleNamespace(
+            IMG_SIZE=vitdet_img_size,
+            DROP_PATH=0.4,
+            WINDOW_SIZE=14,
+            USE_ACT_CHECKPOINT=vitdet_img_size >= 1008,
+        )
+
+        # Input resolution
+        cfg.INPUT.MIN_SIZE_TRAIN = vitdet_img_size
+        cfg.INPUT.MAX_SIZE_TRAIN = vitdet_img_size
+        cfg.INPUT.MIN_SIZE_TEST = vitdet_img_size
+        cfg.INPUT.MAX_SIZE_TEST = vitdet_img_size
+
+        # Keep the default ROI head architecture (2FC box head, 4conv mask head)
+        # so it's compatible with COCO-pretrained head weights.
+
+        # Memory management: force batch_size=1 at high resolution
+        if vitdet_img_size >= 1008:
+            cfg.SOLVER.IMS_PER_BATCH = 1
+        else:
+            cfg.SOLVER.IMS_PER_BATCH = min(ims_per_batch, 2)
+
     if num_bands > 3:
         # Adjust PIXEL_MEAN and PIXEL_STD for the number of bands
         default_pixel_mean = cfg.MODEL.PIXEL_MEAN
