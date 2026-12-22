@@ -319,13 +319,9 @@ Building and testing code requires a server. CI using GitHub actions offers work
 
 Currently there are three files that steer workflows. The schedule is set at the top of the file. The workflows are found `here <https://github.com/PatBall1/detectree2/tree/master/.github/workflows>`__
 
-- ``python-app.yml``: All style CI - builds the code on Ubuntu-20.04
-- ``dockertest.yml``: All style CI - uses docker image for dependencies and installs detectree2 using pip.
-- ``documentation.yml``: Generates documentation and hosts on github pages. Builds code first for sphinx-apidoc. 
-
-The ``dockertest.yml`` workflow is an attempt to utilise docker to speed up deployment and testing of detectree2. It pulls the docker image: `ma595/detectree-cpu-20.04:latest <https://hub.docker.com/repository/docker/ma595/detectree-cpu-20.04>`_ (Python3.8) and installs detectree2 on top. A more up to date docker container, utilising python3.10 and ubuntu 22.04 has been successfully built but has yet to be integrated into the workflow, the file can be found in `github:ma595/detectree2-docker/Dockerfile-22.04 <https://github.com/ma595/detectree2-docker/blob/main/files/Dockerfile-22.04>`_.
-
-All dockerfiles are in `github:ma595/detectree2-docker <https://github.com/ma595/detectree2-docker>`_, which uses `github:ma595/detectree2-data <https://github.com/ma595/detectree2-data>`_ to store the data required for the workflow.
+- ``python-ci.yml``: Style checks and tests - builds the code on a GitHub-hosted Ubuntu runner.
+- ``sphinx-ci.yml``: Generates documentation and hosts on github pages. Builds code first for sphinx-apidoc. 
+- ``publish.yml``: Builds and uploads the package to PyPI when a GitHub release is published.
 
 
 .. todo::
@@ -333,9 +329,6 @@ All dockerfiles are in `github:ma595/detectree2-docker <https://github.com/ma595
     - Harmonise sphinx.yml and python-app.yml into single file where appropriate. There is no good reason to separate.
     - Add GPU testing to workflow (currently unsupported on Github, but we can use CSD3's A100 resources).
     - Prevent merge unless all tests are passing
-    - Build docker image as part of an action and push to dockerhub (or use github's docker features)
-    - Check 22.04 docker image
-    - Move dockerfiles into detectree2 project. 
     - Style check documentation.
 
 
