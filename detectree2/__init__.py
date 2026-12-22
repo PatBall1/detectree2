@@ -9,7 +9,7 @@ Install PyTorch first (see https://pytorch.org/get-started), then::
     pip install detectree2
 """
 
-__version__ = "2.1.2"
+__version__ = "2.1.3"
 
 
 def _check_detectron2() -> None:

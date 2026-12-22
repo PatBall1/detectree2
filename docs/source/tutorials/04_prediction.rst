@@ -75,6 +75,16 @@ predictions with lower confidence).
    crowns = stitch_crowns(tiles_path + "predictions_geo/", 1)
    clean = clean_crowns(crowns, 0.6, confidence=0) # set a confidence>0 to filter out less confident crowns
 
+``clean_crowns`` has two ways of resolving overlaps, chosen with ``method``. The default, ``"union_find"``, groups
+crowns that are linked through a chain of overlaps and keeps only the most confident crown in each group; it removes
+more crowns, so follow it with ``post_clean`` to fill the gaps it leaves. ``method="nms"`` (greedy non-maximum
+suppression) removes a crown only when it directly overlaps a more confident crown that is kept, so it retains more
+crowns where predictions overlap heavily.
+
+.. code-block:: python
+
+   clean = clean_crowns(crowns, 0.6, confidence=0, method="nms")
+
 By default the ``clean_crowns`` function will remove crowns with a confidence of less than 20%. The above 'clean' crowns
 includes crowns of all confidence scores (0%-100%) as ``confidence=0``. It is likely that crowns with very low
 confidence will be poor quality so it is usually preferable to filter these out. A suitable threshold can be determined
