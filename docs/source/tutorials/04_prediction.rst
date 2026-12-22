@@ -85,6 +85,9 @@ crowns where predictions overlap heavily.
 
    clean = clean_crowns(crowns, 0.6, confidence=0, method="nms")
 
+If ``post_clean`` is used afterwards, give it the same ``method``; it re-cleans the crowns it adds back and uses
+``"union_find"`` unless told otherwise.
+
 By default the ``clean_crowns`` function will remove crowns with a confidence of less than 20%. The above 'clean' crowns
 includes crowns of all confidence scores (0%-100%) as ``confidence=0``. It is likely that crowns with very low
 confidence will be poor quality so it is usually preferable to filter these out. A suitable threshold can be determined

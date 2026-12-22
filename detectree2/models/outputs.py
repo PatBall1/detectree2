@@ -482,7 +482,8 @@ def post_clean(unclean_df: gpd.GeoDataFrame,
                iou_threshold: float = 0.3,
                field: str = "Confidence_score",
                max_iterations: int = 5,
-               verbose: bool = True) -> gpd.GeoDataFrame:
+               verbose: bool = True,
+               method: str = "union_find") -> gpd.GeoDataFrame:
     """Fill in the gaps left by clean_crowns.
 
     Takes the original (unclean) crowns and the cleaned set, then iteratively adds back crowns
@@ -498,6 +499,8 @@ def post_clean(unclean_df: gpd.GeoDataFrame,
         field (str): Field used to prioritise selection of crowns. Defaults to "Confidence_score".
         max_iterations (int, optional): Maximum number of gap-filling rounds. Defaults to 5.
         verbose (bool, optional): Print progress information. Defaults to True.
+        method (str, optional): Conflict resolution strategy used when re-cleaning, ``"union_find"``
+            (default) or ``"nms"``. Pass the same value that was given to ``clean_crowns``.
     """
     # Fix invalid geometries once upfront, not per-row
     unclean_df = unclean_df.copy()
@@ -529,7 +532,8 @@ def post_clean(unclean_df: gpd.GeoDataFrame,
         result_df.reset_index(drop=True, inplace=True)
 
         # Re-clean the combined set to resolve any mutual overlaps among newly added crowns
-        current_clean = clean_crowns(result_df, iou_threshold=iou_threshold, field=field, verbose=verbose)
+        current_clean = clean_crowns(result_df, iou_threshold=iou_threshold, field=field, verbose=verbose,
+                                     method=method)
         current_clean.reset_index(drop=True, inplace=True)
 
         new_count = len(current_clean)

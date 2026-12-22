@@ -3,7 +3,7 @@ import unittest
 import geopandas as gpd
 from shapely.geometry import Polygon, box
 
-from detectree2.models.outputs import clean_crowns
+from detectree2.models.outputs import clean_crowns, post_clean
 
 
 def _chain():
@@ -39,3 +39,14 @@ class TestCleanCrowns(unittest.TestCase):
     def test_unknown_method(self):
         with self.assertRaises(ValueError):
             self._clean(_chain(), method="other")
+
+
+class TestPostClean(unittest.TestCase):
+
+    def test_recovers_crown_removed_transitively(self):
+        """In the A-B-C chain union_find keeps only A; post_clean adds C back, matching nms."""
+        crowns = _chain()
+        for method in ("union_find", "nms"):
+            clean = clean_crowns(crowns, iou_threshold=0.5, containment_threshold=None, verbose=False, method=method)
+            out = post_clean(crowns, clean, iou_threshold=0.5, verbose=False, method=method)
+            self.assertEqual(sorted(out["Confidence_score"]), [0.7, 0.9], method)
