@@ -4,6 +4,7 @@ Classes and functions to train a model based on othomosaics and corresponding
 manual crown data.
 """
 from __future__ import annotations
+
 import datetime
 import json
 import logging
@@ -43,10 +44,7 @@ from detectron2.evaluation import COCOEvaluator, verify_results
 from detectron2.evaluation.coco_evaluation import instances_to_coco_json
 from detectron2.layers.wrappers import Conv2d
 from detectron2.structures import BoxMode
-from detectron2.utils.events import (  # noqa:F401
-    EventStorage,
-    get_event_storage,
-)
+from detectron2.utils.events import EventStorage, get_event_storage  # noqa:F401
 from detectron2.utils.logger import log_every_n_seconds
 from detectron2.utils.visualizer import ColorMode, Visualizer
 from tqdm import tqdm
@@ -952,12 +950,13 @@ def remove_registered_data(name="tree"):
         MetadataCatalog.remove(name + "_" + d)
 
 
-def register_test_data(test_location, name="tree"):
+def register_test_data(test_location, name="tree", class_mapping_file=None):
     """Register data for testing.
 
     Args:
         test_location: directory containing test data
         name: string to name data
+        class_mapping_file: Path to the class mapping file (json or pickle).
     """
     d = "test"
 

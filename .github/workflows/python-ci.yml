@@ -62,6 +62,8 @@ jobs:
     - name: pytest checks
       run: |
         pip install --upgrade --force-reinstall "numpy>=1.20,<2.0"
+        # detectron2 imports pkg_resources, which setuptools 81 removed
+        pip install "setuptools<81"
         pip install pytest-order
         pytest
     - name: mypy checks

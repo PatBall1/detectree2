@@ -22,11 +22,14 @@ import cv2
 import geopandas as gpd
 import numpy as np
 import rasterio
+
 # from rasterio.windows import from_bounds
 import rasterio.features
 from fiona.crs import from_epsg  # noqa: F401
+
 # from rasterio.crs import CRS
 from rasterio.errors import RasterioIOError
+
 # from rasterio.io import DatasetReader
 from rasterio.mask import mask
 from shapely.geometry import box
@@ -273,7 +276,7 @@ def process_tile(img_path: str,
                     rgb = rgb.astype(np.uint8)
                 else:
                     rgb = rgb.astype(np.float32)
-                np.clip(rgb, 0, 255, out=rgb)  # type: ignore[call-arg]
+                np.clip(rgb, 0, 255, out=rgb)  # type: ignore[call-arg, type-var]
 
             cv2.imwrite(str(out_path_root.with_suffix(".png").resolve()), rgb.astype(np.uint8))
 
@@ -616,7 +619,30 @@ def _calculate_tile_placements(
             )
             return _calculate_tile_placements(img_path, buffer, tile_width, tile_height)
 
+        if len(crowns) == 0:
+            # total_bounds on an empty GeoDataFrame is all-NaN, which crashes
+            # math.ceil() below. There is nothing to adaptively place tiles
+            # around, so there is nothing to tile -- distinct from crowns is
+            # None (grid placement is for predicting on unlabelled data; an
+            # empty *labelled* set for training has zero signal either way).
+            logger.warning("tile_placement=\"adaptive\" but crowns is empty -- no tiles to place.")
+            return []
+
         logger.info("Starting Union of Crowns")
+        invalid = ~crowns.geometry.is_valid
+        if invalid.any():
+            # unary_union/union_all raise GEOSException on invalid input
+            # (e.g. self-intersections -- real, common in hand-digitized
+            # crowns, not a sign of corrupted data). Repair a copy rather
+            # than crash; the caller's own crowns GeoDataFrame is untouched.
+            logger.warning(
+                "%d/%d crowns have invalid geometry (self-intersections etc.) -- "
+                "repairing a copy with make_valid() before unioning.",
+                int(invalid.sum()), len(crowns),
+            )
+            from shapely.validation import make_valid
+            crowns = crowns.copy()
+            crowns.loc[invalid, "geometry"] = crowns.loc[invalid, "geometry"].apply(make_valid)
         if gpd.__version__.startswith("1."):
             unioned_crowns = crowns.union_all()
         else:
@@ -946,7 +972,10 @@ def tile_data(
 
     if multithreaded:
         total_tiles = len(tile_args)
-        with concurrent.futures.ProcessPoolExecutor() as executor:
+        # Default is one worker per CPU (256 on a shared server); cap it with
+        # DETECTREE2_TILE_WORKERS.
+        with concurrent.futures.ProcessPoolExecutor(
+                max_workers=int(os.environ.get("DETECTREE2_TILE_WORKERS", "0")) or None) as executor:
             futures = [executor.submit(process_tile_train_helper, arg) for arg in tile_args]
             with tqdm(total=total_tiles) as pbar:
                 for future in concurrent.futures.as_completed(futures):

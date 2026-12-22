@@ -4,9 +4,11 @@ Funtions to process model predictions into outputs for model evaluation and
 mapping crowns in geographic space.
 """
 from __future__ import annotations
+
 import glob
 import json
 import re
+from collections import defaultdict
 from http.client import REQUEST_URI_TOO_LONG  # noqa: F401
 from pathlib import Path
 from typing import Any, Dict, List, TypedDict
@@ -21,6 +23,7 @@ from rasterio.crs import CRS
 from shapely.affinity import scale
 from shapely.geometry import Polygon, box
 from shapely.ops import orient
+from shapely.validation import make_valid
 from tqdm import tqdm
 
 # Type aliases definitions
@@ -327,36 +330,57 @@ def clean_crowns(
     field="Confidence_score",
     containment_threshold=0.85,
     verbose=True,
+    method="union_find",
 ) -> gpd.GeoDataFrame:
-    """
-    Clean overlapping crowns by first identifying all candidate overlapping pairs via a spatial join,
-    then clustering crowns into connected components (where an edge is added if two crowns have IoU
-    above a threshold, or one crown is largely contained within the other), and finally keeping the
-    best crown (by confidence or any given field) in each cluster.
+    """Clean overlapping crowns by removing duplicates based on spatial conflicts.
 
-    The containment check is important because IoU alone misses nested crowns: when a small crown
-    sits inside a much larger one, IoU is low (the union is dominated by the large crown). The
-    containment check merges these pairs so that the most confident crown wins. If the small crown
-    is more confident, the large one is removed — and post_clean can then fill the gap with other
-    crowns.
+    Identifies all candidate overlapping pairs via a spatial join, builds a conflict graph
+    (edges where IoU or containment exceeds thresholds), then resolves conflicts using the
+    selected method.
+
+    Two methods are available:
+
+    - ``"union_find"`` (default): clusters all transitively-connected conflicting crowns and
+      keeps only the highest-confidence crown per cluster. This is more aggressive and can
+      remove crowns that do not directly overlap, but produces cleaner output with fewer
+      false positives. Recommended for most use cases; combine with ``post_clean`` to recover
+      valid crowns removed during cleaning.
+
+    - ``"nms"``: greedy non-maximum suppression. Crowns are sorted by confidence descending
+      and each is kept only if it has no direct conflict with any already-kept crown.
+      Retains more crowns than union-find but may include more noise.
 
     Args:
         crowns (gpd.GeoDataFrame): Crowns to be cleaned.
-        iou_threshold (float, optional): IoU threshold that determines whether crowns are overlapping.
-        confidence (float, optional): Minimum confidence score for crowns to be retained. Defaults to 0.2. Note that
-            this should be adjusted to fit "field".
-        area_threshold (float, optional): Minimum area of crowns to be retained. Defaults to 2m2 (assuming UTM).
-        field (str): Field to used to prioritise selection of crowns. Defaults to "Confidence_score" but this should
-            be changed to "Area" if using a model that outputs area.
+        iou_threshold (float, optional): IoU threshold that determines whether crowns are
+            overlapping. Defaults to 0.7.
+        confidence (float, optional): Minimum confidence score for crowns to be retained.
+            Defaults to 0.2. Note that this should be adjusted to fit "field".
+        area_threshold (float, optional): Minimum area of crowns to be retained.
+            Defaults to 2m2 (assuming UTM).
+        field (str): Field used to prioritise selection of crowns. Defaults to
+            "Confidence_score" but this should be changed to "Area" if using a model that
+            outputs area.
         containment_threshold (float, optional): Threshold for the containment ratio
-            (intersection area / smaller crown area). When exceeded, the pair is merged and the most
-            confident crown wins — just like IoU. Set to None to disable. Defaults to 0.85.
+            (intersection area / smaller crown area). When exceeded, the pair is treated as
+            a conflict and the less confident crown is suppressed. Set to None to disable.
+            Defaults to 0.85.
+        verbose (bool, optional): Print progress information. Defaults to True.
+        method (str, optional): Conflict resolution strategy. ``"union_find"`` (default) or
+            ``"nms"`` (greedy non-maximum suppression).
 
     Returns:
         gpd.GeoDataFrame: Cleaned crowns.
     """
-    # 1. Filter out invalid geometries and tiny artifacts.
-    crowns = crowns[~crowns.is_empty & crowns.is_valid].copy()
+    if method not in ("union_find", "nms"):
+        raise ValueError(f"method must be 'union_find' or 'nms', got '{method}'")
+
+    crowns = crowns.copy()
+    invalid_mask = ~crowns.geometry.is_valid
+    if invalid_mask.any():
+        crowns.loc[invalid_mask, "geometry"] = crowns.loc[invalid_mask, "geometry"].apply(make_valid)
+
+    crowns = crowns[~crowns.is_empty].copy()
     crowns = crowns[crowns.area > area_threshold].copy()
 
     if confidence:
@@ -364,77 +388,92 @@ def clean_crowns(
 
     crowns.reset_index(drop=True, inplace=True)
 
-    # 2. Use a spatial join to quickly find all candidate overlapping pairs.
-    #    The join will pair each crown with any crown whose bounding box intersects.
-    print("clean_crowns: Performing spatial join...")
+    if len(crowns) == 0:
+        return gpd.GeoDataFrame(crowns, crs=crowns.crs)
+
+    if verbose:
+        print("clean_crowns: Performing spatial join...")
     join = gpd.sjoin(crowns, crowns, how="inner", predicate="intersects")
-    # Remove self-joins (where a crown is paired with itself).
     join = join[join.index != join.index_right]
 
-    # 3. Set up a union-find structure to cluster overlapping crowns.
-    n = len(crowns)
-    parent = list(range(n))  # Initially, each crown is its own group.
+    conflicts: Dict[int, set] = defaultdict(set)
+    seen_pairs: set = set()
 
-    def find(x):
-        # Path compression to flatten the tree.
-        while parent[x] != x:
-            parent[x] = parent[parent[x]]
-            x = parent[x]
-        return x
-
-    def union(x, y):
-        rx, ry = find(x), find(y)
-        if rx != ry:
-            parent[ry] = rx
-
-    # 4. For each candidate pair, check IoU and containment; merge if either exceeds its threshold.
-    #    The most confident crown in each merged cluster always wins (step 6).
-    for idx, row in tqdm(
+    for _, row in tqdm(
         join.iterrows(),
         total=len(join),
-        desc="clean_crowns: Processing candidate pairs",
+        desc="clean_crowns: Building conflict graph",
         smoothing=0,
         disable=not verbose,
     ):
-        i = row.name  # index from left table (crowns)
-        j = row["index_right"]  # index from right table (crowns)
-        # To avoid duplicate work, skip if i and j are already in the same group.
-        if find(i) == find(j):
+        i = row.name
+        j = row["index_right"]
+
+        pair = (min(i, j), max(i, j))
+        if pair in seen_pairs:
             continue
+        seen_pairs.add(pair)
 
         geom_i = crowns.at[i, "geometry"]
         geom_j = crowns.at[j, "geometry"]
         intersection_area = geom_i.intersection(geom_j).area
 
-        # IoU check
+        is_conflict = False
+
         union_area = geom_i.area + geom_j.area - intersection_area
         iou_val = intersection_area / union_area if union_area > 0 else 0
         if iou_val > iou_threshold:
-            union(i, j)
-            continue
+            is_conflict = True
 
-        # Containment check: is the smaller crown mostly inside the larger one?
-        if containment_threshold is not None:
+        if not is_conflict and containment_threshold is not None:
             min_area = min(geom_i.area, geom_j.area)
             if min_area > 0 and (intersection_area / min_area) > containment_threshold:
+                is_conflict = True
+
+        if is_conflict:
+            conflicts[i].add(j)
+            conflicts[j].add(i)
+
+    n = len(crowns)
+
+    if method == "union_find":
+        parent = list(range(n))
+
+        def find(x):
+            while parent[x] != x:
+                parent[x] = parent[parent[x]]
+                x = parent[x]
+            return x
+
+        def union(x, y):
+            rx, ry = find(x), find(y)
+            if rx != ry:
+                parent[ry] = rx
+
+        for i, neighbours in conflicts.items():
+            for j in neighbours:
                 union(i, j)
 
-    # 5. Group crowns by their union-find root.
-    groups: Dict[int, List] = {}
-    for i in range(n):
-        root = find(i)
-        groups.setdefault(root, []).append(i)
+        groups: Dict[int, list] = {}
+        for i in range(n):
+            groups.setdefault(find(i), []).append(i)
 
-    # 6. In each group, select the crown with the highest "confidence" (or the value in `field`).
-    selected_indices = []
-    for comp in groups.values():
-        group_df = crowns.loc[comp]
-        best_idx = group_df[field].idxmax()
-        selected_indices.append(best_idx)
+        selected = [max(comp, key=lambda idx: crowns.at[idx, field]) for comp in groups.values()]
 
-    # 7. Assemble the cleaned crowns.
-    cleaned_crowns = crowns.loc[selected_indices].copy()
+    else:  # nms
+        sorted_indices = crowns[field].sort_values(ascending=False).index.tolist()
+        kept = set()
+        removed = set()
+        for i in sorted_indices:
+            if i in removed:
+                continue
+            kept.add(i)
+            for j in conflicts.get(i, set()):
+                if j not in kept:
+                    removed.add(j)
+        selected = sorted(kept)
 
+    cleaned_crowns = crowns.loc[selected].copy()
     return gpd.GeoDataFrame(cleaned_crowns, crs=crowns.crs).reset_index(drop=True)
 
 
@@ -443,7 +482,8 @@ def post_clean(unclean_df: gpd.GeoDataFrame,
                iou_threshold: float = 0.3,
                field: str = "Confidence_score",
                max_iterations: int = 5,
-               verbose: bool = True) -> gpd.GeoDataFrame:
+               verbose: bool = True,
+               method: str = "union_find") -> gpd.GeoDataFrame:
     """Fill in the gaps left by clean_crowns.
 
     Takes the original (unclean) crowns and the cleaned set, then iteratively adds back crowns
@@ -459,6 +499,8 @@ def post_clean(unclean_df: gpd.GeoDataFrame,
         field (str): Field used to prioritise selection of crowns. Defaults to "Confidence_score".
         max_iterations (int, optional): Maximum number of gap-filling rounds. Defaults to 5.
         verbose (bool, optional): Print progress information. Defaults to True.
+        method (str, optional): Conflict resolution strategy used when re-cleaning, ``"union_find"``
+            (default) or ``"nms"``. Pass the same value that was given to ``clean_crowns``.
     """
     # Fix invalid geometries once upfront, not per-row
     unclean_df = unclean_df.copy()
@@ -490,7 +532,8 @@ def post_clean(unclean_df: gpd.GeoDataFrame,
         result_df.reset_index(drop=True, inplace=True)
 
         # Re-clean the combined set to resolve any mutual overlaps among newly added crowns
-        current_clean = clean_crowns(result_df, iou_threshold=iou_threshold, field=field, verbose=verbose)
+        current_clean = clean_crowns(result_df, iou_threshold=iou_threshold, field=field, verbose=verbose,
+                                     method=method)
         current_clean.reset_index(drop=True, inplace=True)
 
         new_count = len(current_clean)
