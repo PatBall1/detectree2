@@ -129,9 +129,9 @@ later on but is necessary to retain all the multispectral information.</p>
 <span class="kn">import</span><span class="w"> </span><span class="nn">rasterio</span>
 
 <span class="c1"># Set up input paths</span>
-<span class="n">site_path</span> <span class="o">=</span> <span class="s2">&quot;/path/to/data/Paracou&quot;</span>
-<span class="n">img_path</span> <span class="o">=</span> <span class="n">site_path</span> <span class="o">+</span> <span class="s2">&quot;/rgb/2016/Paracou_RGB_2016_10cm.tif&quot;</span>
-<span class="n">crown_path</span> <span class="o">=</span> <span class="n">site_path</span> <span class="o">+</span> <span class="s2">&quot;/crowns/220619_AllSpLabelled.gpkg&quot;</span>
+<span class="n">site_path</span> <span class="o">=</span> <span class="s2">"/path/to/data/Paracou"</span>
+<span class="n">img_path</span> <span class="o">=</span> <span class="n">site_path</span> <span class="o">+</span> <span class="s2">"/rgb/2016/Paracou_RGB_2016_10cm.tif"</span>
+<span class="n">crown_path</span> <span class="o">=</span> <span class="n">site_path</span> <span class="o">+</span> <span class="s2">"/crowns/220619_AllSpLabelled.gpkg"</span>
 
 <span class="n">data</span> <span class="o">=</span> <span class="n">rasterio</span><span class="o">.</span><span class="n">open</span><span class="p">(</span><span class="n">img_path</span><span class="p">)</span>
 <span class="n">crowns</span> <span class="o">=</span> <span class="n">gpd</span><span class="o">.</span><span class="n">read_file</span><span class="p">(</span><span class="n">crown_path</span><span class="p">)</span>
@@ -142,9 +142,9 @@ later on but is necessary to retain all the multispectral information.</p>
 <span class="n">tile_width</span> <span class="o">=</span> <span class="mi">40</span>
 <span class="n">tile_height</span> <span class="o">=</span> <span class="mi">40</span>
 <span class="n">threshold</span> <span class="o">=</span> <span class="mf">0.6</span>
-<span class="n">out_dir</span> <span class="o">=</span> <span class="n">site_path</span> <span class="o">+</span> <span class="s2">&quot;/tiles/&quot;</span>
+<span class="n">out_dir</span> <span class="o">=</span> <span class="n">site_path</span> <span class="o">+</span> <span class="s2">"/tiles/"</span>
 
-<span class="n">tile_data</span><span class="p">(</span><span class="n">img_path</span><span class="p">,</span> <span class="n">out_dir</span><span class="p">,</span> <span class="n">buffer</span><span class="p">,</span> <span class="n">tile_width</span><span class="p">,</span> <span class="n">tile_height</span><span class="p">,</span> <span class="n">crowns</span><span class="p">,</span> <span class="n">threshold</span><span class="p">,</span> <span class="n">mode</span><span class="o">=</span><span class="s2">&quot;rgb&quot;</span><span class="p">)</span>
+<span class="n">tile_data</span><span class="p">(</span><span class="n">img_path</span><span class="p">,</span> <span class="n">out_dir</span><span class="p">,</span> <span class="n">buffer</span><span class="p">,</span> <span class="n">tile_width</span><span class="p">,</span> <span class="n">tile_height</span><span class="p">,</span> <span class="n">crowns</span><span class="p">,</span> <span class="n">threshold</span><span class="p">,</span> <span class="n">mode</span><span class="o">=</span><span class="s2">"rgb"</span><span class="p">)</span>
 </pre></div>
 </div>
 <div class="admonition warning">
@@ -190,28 +190,28 @@ for different systems.</p>
 
 <span class="n">sites</span> <span class="o">=</span> <span class="p">[</span>
     <span class="p">{</span>
-        <span class="s2">&quot;img_path&quot;</span><span class="p">:</span> <span class="s2">&quot;/path/to/data/SiteA/ortho.tif&quot;</span><span class="p">,</span>
-        <span class="s2">&quot;crown_path&quot;</span><span class="p">:</span> <span class="s2">&quot;/path/to/data/SiteA/crowns.gpkg&quot;</span><span class="p">,</span>
+        <span class="s2">"img_path"</span><span class="p">:</span> <span class="s2">"/path/to/data/SiteA/ortho.tif"</span><span class="p">,</span>
+        <span class="s2">"crown_path"</span><span class="p">:</span> <span class="s2">"/path/to/data/SiteA/crowns.gpkg"</span><span class="p">,</span>
     <span class="p">},</span>
     <span class="p">{</span>
-        <span class="s2">&quot;img_path&quot;</span><span class="p">:</span> <span class="s2">&quot;/path/to-data/SiteB/ortho.tif&quot;</span><span class="p">,</span>
-        <span class="s2">&quot;crown_path&quot;</span><span class="p">:</span> <span class="s2">&quot;/path/to/data/SiteB/crowns.gpkg&quot;</span><span class="p">,</span>
+        <span class="s2">"img_path"</span><span class="p">:</span> <span class="s2">"/path/to-data/SiteB/ortho.tif"</span><span class="p">,</span>
+        <span class="s2">"crown_path"</span><span class="p">:</span> <span class="s2">"/path/to/data/SiteB/crowns.gpkg"</span><span class="p">,</span>
     <span class="p">},</span>
 <span class="p">]</span>
 
-<span class="n">output_dir</span> <span class="o">=</span> <span class="s2">&quot;/path/to/my-combined-training-data/&quot;</span>
+<span class="n">output_dir</span> <span class="o">=</span> <span class="s2">"/path/to/my-combined-training-data/"</span>
 
 <span class="k">for</span> <span class="n">site</span> <span class="ow">in</span> <span class="n">sites</span><span class="p">:</span>
     <span class="c1"># Read crowns and ensure CRS matches the raster</span>
-    <span class="k">with</span> <span class="n">rasterio</span><span class="o">.</span><span class="n">open</span><span class="p">(</span><span class="n">site</span><span class="p">[</span><span class="s2">&quot;img_path&quot;</span><span class="p">])</span> <span class="k">as</span> <span class="n">raster</span><span class="p">:</span>
-        <span class="n">crowns</span> <span class="o">=</span> <span class="n">gpd</span><span class="o">.</span><span class="n">read_file</span><span class="p">(</span><span class="n">site</span><span class="p">[</span><span class="s2">&quot;crown_path&quot;</span><span class="p">])</span>
+    <span class="k">with</span> <span class="n">rasterio</span><span class="o">.</span><span class="n">open</span><span class="p">(</span><span class="n">site</span><span class="p">[</span><span class="s2">"img_path"</span><span class="p">])</span> <span class="k">as</span> <span class="n">raster</span><span class="p">:</span>
+        <span class="n">crowns</span> <span class="o">=</span> <span class="n">gpd</span><span class="o">.</span><span class="n">read_file</span><span class="p">(</span><span class="n">site</span><span class="p">[</span><span class="s2">"crown_path"</span><span class="p">])</span>
         <span class="n">crowns</span> <span class="o">=</span> <span class="n">crowns</span><span class="o">.</span><span class="n">to_crs</span><span class="p">(</span><span class="n">raster</span><span class="o">.</span><span class="n">crs</span><span class="p">)</span>
         <span class="n">tile_data</span><span class="p">(</span>
-            <span class="n">img_path</span><span class="o">=</span><span class="n">site</span><span class="p">[</span><span class="s2">&quot;img_path&quot;</span><span class="p">],</span>
+            <span class="n">img_path</span><span class="o">=</span><span class="n">site</span><span class="p">[</span><span class="s2">"img_path"</span><span class="p">],</span>
             <span class="n">out_dir</span><span class="o">=</span><span class="n">output_dir</span><span class="p">,</span>
             <span class="n">crowns</span><span class="o">=</span><span class="n">crowns</span><span class="p">,</span>
-            <span class="n">tile_placement</span><span class="o">=</span><span class="s2">&quot;adaptive&quot;</span><span class="p">,</span>
-            <span class="n">mode</span><span class="o">=</span><span class="s2">&quot;ms&quot;</span><span class="p">,</span>
+            <span class="n">tile_placement</span><span class="o">=</span><span class="s2">"adaptive"</span><span class="p">,</span>
+            <span class="n">mode</span><span class="o">=</span><span class="s2">"ms"</span><span class="p">,</span>
             <span class="c1"># other parameters...</span>
             <span class="n">buffer</span><span class="o">=</span><span class="mi">30</span><span class="p">,</span>
             <span class="n">tile_width</span><span class="o">=</span><span class="mi">40</span><span class="p">,</span>
@@ -226,9 +226,9 @@ for different systems.</p>
 <span class="kn">import</span><span class="w"> </span><span class="nn">geopandas</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">gpd</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">rasterio</span>
 
-<span class="n">img_path</span> <span class="o">=</span> <span class="s2">&quot;/path/to/your/large_ms_ortho.tif&quot;</span>
-<span class="n">crown_path</span> <span class="o">=</span> <span class="s2">&quot;/path/to/your/crowns.gpkg&quot;</span>
-<span class="n">output_dir</span> <span class="o">=</span> <span class="s2">&quot;/path/to/ms_tiles&quot;</span>
+<span class="n">img_path</span> <span class="o">=</span> <span class="s2">"/path/to/your/large_ms_ortho.tif"</span>
+<span class="n">crown_path</span> <span class="o">=</span> <span class="s2">"/path/to/your/crowns.gpkg"</span>
+<span class="n">output_dir</span> <span class="o">=</span> <span class="s2">"/path/to/ms_tiles"</span>
 
 <span class="c1"># Read crowns and ensure CRS matches the raster</span>
 <span class="k">with</span> <span class="n">rasterio</span><span class="o">.</span><span class="n">open</span><span class="p">(</span><span class="n">img_path</span><span class="p">)</span> <span class="k">as</span> <span class="n">raster</span><span class="p">:</span>
@@ -239,8 +239,8 @@ for different systems.</p>
         <span class="n">img_path</span><span class="o">=</span><span class="n">img_path</span><span class="p">,</span>
         <span class="n">out_dir</span><span class="o">=</span><span class="n">output_dir</span><span class="p">,</span>
         <span class="n">crowns</span><span class="o">=</span><span class="n">crowns</span><span class="p">,</span>
-        <span class="n">mode</span><span class="o">=</span><span class="s2">&quot;ms&quot;</span><span class="p">,</span>
-        <span class="n">tile_placement</span><span class="o">=</span><span class="s2">&quot;adaptive&quot;</span><span class="p">,</span>
+        <span class="n">mode</span><span class="o">=</span><span class="s2">"ms"</span><span class="p">,</span>
+        <span class="n">tile_placement</span><span class="o">=</span><span class="s2">"adaptive"</span><span class="p">,</span>
         <span class="n">additional_nodata</span><span class="o">=</span><span class="p">[</span><span class="o">-</span><span class="mi">10000</span><span class="p">,</span> <span class="o">-</span><span class="mi">20000</span><span class="p">],</span>
         <span class="n">tile_width</span><span class="o">=</span><span class="mi">80</span><span class="p">,</span>
         <span class="n">buffer</span><span class="o">=</span><span class="mi">10</span><span class="p">,</span>
@@ -257,23 +257,23 @@ for different systems.</p>
 <p>First, ensure your crowns GeoDataFrame has a column specifying the class for each polygon.</p>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">geopandas</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">gpd</span>
 
-<span class="n">crown_path</span> <span class="o">=</span> <span class="s2">&quot;/path/to/crowns/Danum_lianas_full2017.gpkg&quot;</span>
+<span class="n">crown_path</span> <span class="o">=</span> <span class="s2">"/path/to/crowns/Danum_lianas_full2017.gpkg"</span>
 <span class="n">crowns</span> <span class="o">=</span> <span class="n">gpd</span><span class="o">.</span><span class="n">read_file</span><span class="p">(</span><span class="n">crown_path</span><span class="p">)</span>
 
-<span class="c1"># The &#39;status&#39; column here indicates the class of each crown</span>
+<span class="c1"># The 'status' column here indicates the class of each crown</span>
 <span class="nb">print</span><span class="p">(</span><span class="n">crowns</span><span class="o">.</span><span class="n">head</span><span class="p">())</span>
-<span class="n">class_column</span> <span class="o">=</span> <span class="s1">&#39;status&#39;</span>
+<span class="n">class_column</span> <span class="o">=</span> <span class="s1">'status'</span>
 </pre></div>
 </div>
 <p>Next, use the <code class="docutils literal notranslate"><span class="pre">record_classes</span></code> function to create a class mapping file. This JSON file stores the relationship between class names and their integer indices, which is crucial for training.</p>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">detectree2.preprocessing.tiling</span><span class="w"> </span><span class="kn">import</span> <span class="n">record_classes</span>
 
-<span class="n">out_dir</span> <span class="o">=</span> <span class="s2">&quot;/path/to/tiles/&quot;</span>
+<span class="n">out_dir</span> <span class="o">=</span> <span class="s2">"/path/to/tiles/"</span>
 <span class="n">record_classes</span><span class="p">(</span>
     <span class="n">crowns</span><span class="o">=</span><span class="n">crowns</span><span class="p">,</span>          <span class="c1"># Geopandas dataframe with crowns</span>
     <span class="n">out_dir</span><span class="o">=</span><span class="n">out_dir</span><span class="p">,</span>        <span class="c1"># Output directory to save class mapping</span>
     <span class="n">column</span><span class="o">=</span><span class="n">class_column</span><span class="p">,</span>    <span class="c1"># Column to be used for classes</span>
-    <span class="n">save_format</span><span class="o">=</span><span class="s1">&#39;json&#39;</span>      <span class="c1"># Choose between &#39;json&#39; or &#39;pickle&#39;</span>
+    <span class="n">save_format</span><span class="o">=</span><span class="s1">'json'</span>      <span class="c1"># Choose between 'json' or 'pickle'</span>
 <span class="p">)</span>
 </pre></div>
 </div>
@@ -308,16 +308,16 @@ for different systems.</p>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">detectree2.preprocessing.tiling</span><span class="w"> </span><span class="kn">import</span> <span class="n">create_RGB_from_MS</span>
 
 <span class="c1"># Path to the folder containing your multispectral .tif tiles</span>
-<span class="n">ms_tile_folder</span> <span class="o">=</span> <span class="s2">&quot;/path/to/ms_tiles/&quot;</span>
+<span class="n">ms_tile_folder</span> <span class="o">=</span> <span class="s2">"/path/to/ms_tiles/"</span>
 
 <span class="c1"># Path for the new RGB tiles</span>
-<span class="n">rgb_output_folder</span> <span class="o">=</span> <span class="s2">&quot;/path/to/rgb_tiles_from_ms/&quot;</span>
+<span class="n">rgb_output_folder</span> <span class="o">=</span> <span class="s2">"/path/to/rgb_tiles_from_ms/"</span>
 
 <span class="c1"># Convert the tiles using PCA</span>
 <span class="n">create_RGB_from_MS</span><span class="p">(</span>
     <span class="n">tile_folder_path</span><span class="o">=</span><span class="n">ms_tile_folder</span><span class="p">,</span>
     <span class="n">out_dir</span><span class="o">=</span><span class="n">rgb_output_folder</span><span class="p">,</span>
-    <span class="n">conversion</span><span class="o">=</span><span class="s2">&quot;pca&quot;</span>
+    <span class="n">conversion</span><span class="o">=</span><span class="s2">"pca"</span>
 <span class="p">)</span>
 </pre></div>
 </div>
@@ -325,7 +325,7 @@ for different systems.</p>
 <p>After tiling, send geojsons to a train folder (with sub-folders for k-fold cross validation) and a test folder.</p>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">detectree2.preprocessing.tiling</span><span class="w"> </span><span class="kn">import</span> <span class="n">to_traintest_folders</span>
 
-<span class="n">data_folder</span> <span class="o">=</span> <span class="s2">&quot;/path/to/tiles/&quot;</span>
+<span class="n">data_folder</span> <span class="o">=</span> <span class="s2">"/path/to/tiles/"</span>
 <span class="n">to_traintest_folders</span><span class="p">(</span><span class="n">data_folder</span><span class="p">,</span> <span class="n">data_folder</span><span class="p">,</span> <span class="n">test_frac</span><span class="o">=</span><span class="mf">0.15</span><span class="p">,</span> <span class="n">strict</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span> <span class="n">folds</span><span class="o">=</span><span class="mi">5</span><span class="p">)</span>
 </pre></div>
 </div>
@@ -350,13 +350,13 @@ that crowns and images align. This can be done with the inbuilt <code class="doc
 <span class="kn">import</span><span class="w"> </span><span class="nn">cv2</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">PIL</span><span class="w"> </span><span class="kn">import</span> <span class="n">Image</span>
 
-<span class="n">name</span> <span class="o">=</span> <span class="s2">&quot;Danum&quot;</span>
-<span class="n">train_location</span> <span class="o">=</span> <span class="s2">&quot;/content/drive/Shareddrives/detectree2/data/&quot;</span> <span class="o">+</span> <span class="n">name</span> <span class="o">+</span> <span class="s2">&quot;/tiles_&quot;</span> <span class="o">+</span> <span class="n">appends</span> <span class="o">+</span> <span class="s2">&quot;/train&quot;</span>
+<span class="n">name</span> <span class="o">=</span> <span class="s2">"Danum"</span>
+<span class="n">train_location</span> <span class="o">=</span> <span class="s2">"/content/drive/Shareddrives/detectree2/data/"</span> <span class="o">+</span> <span class="n">name</span> <span class="o">+</span> <span class="s2">"/tiles_"</span> <span class="o">+</span> <span class="n">appends</span> <span class="o">+</span> <span class="s2">"/train"</span>
 <span class="n">dataset_dicts</span> <span class="o">=</span> <span class="n">combine_dicts</span><span class="p">(</span><span class="n">train_location</span><span class="p">,</span> <span class="mi">1</span><span class="p">)</span> <span class="c1"># The number gives the fold to visualise</span>
-<span class="n">trees_metadata</span> <span class="o">=</span> <span class="n">MetadataCatalog</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">name</span> <span class="o">+</span> <span class="s2">&quot;_train&quot;</span><span class="p">)</span>
+<span class="n">trees_metadata</span> <span class="o">=</span> <span class="n">MetadataCatalog</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">name</span> <span class="o">+</span> <span class="s2">"_train"</span><span class="p">)</span>
 
 <span class="k">for</span> <span class="n">d</span> <span class="ow">in</span> <span class="n">dataset_dicts</span><span class="p">:</span>
-   <span class="n">img</span> <span class="o">=</span> <span class="n">cv2</span><span class="o">.</span><span class="n">imread</span><span class="p">(</span><span class="n">d</span><span class="p">[</span><span class="s2">&quot;file_name&quot;</span><span class="p">])</span>
+   <span class="n">img</span> <span class="o">=</span> <span class="n">cv2</span><span class="o">.</span><span class="n">imread</span><span class="p">(</span><span class="n">d</span><span class="p">[</span><span class="s2">"file_name"</span><span class="p">])</span>
    <span class="n">visualizer</span> <span class="o">=</span> <span class="n">Visualizer</span><span class="p">(</span><span class="n">img</span><span class="p">[:,</span> <span class="p">:,</span> <span class="p">::</span><span class="o">-</span><span class="mi">1</span><span class="p">],</span> <span class="n">metadata</span><span class="o">=</span><span class="n">trees_metadata</span><span class="p">,</span> <span class="n">scale</span><span class="o">=</span><span class="mf">0.3</span><span class="p">)</span>
    <span class="n">out</span> <span class="o">=</span> <span class="n">visualizer</span><span class="o">.</span><span class="n">draw_dataset_dict</span><span class="p">(</span><span class="n">d</span><span class="p">)</span>
    <span class="n">image</span> <span class="o">=</span> <span class="n">cv2</span><span class="o">.</span><span class="n">cvtColor</span><span class="p">(</span><span class="n">out</span><span class="o">.</span><span class="n">get_image</span><span class="p">()[:,</span> <span class="p">:,</span> <span class="p">::</span><span class="o">-</span><span class="mi">1</span><span class="p">],</span> <span class="n">cv2</span><span class="o">.</span><span class="n">COLOR_BGR2RGB</span><span class="p">)</span>
@@ -386,16 +386,16 @@ multispectral (<code class="docutils literal notranslate"><span class="pre">.tif
 <span class="kn">from</span><span class="w"> </span><span class="nn">IPython.display</span><span class="w"> </span><span class="kn">import</span> <span class="n">display</span>
 
 <span class="n">val_fold</span> <span class="o">=</span> <span class="mi">1</span>
-<span class="n">name</span> <span class="o">=</span> <span class="s2">&quot;Paracou&quot;</span>
-<span class="n">tiles</span> <span class="o">=</span> <span class="s2">&quot;/tilesMS_&quot;</span> <span class="o">+</span> <span class="n">appends</span> <span class="o">+</span> <span class="s2">&quot;/train&quot;</span>
-<span class="n">train_location</span> <span class="o">=</span> <span class="s2">&quot;/content/drive/MyDrive/WORK/detectree2/data/&quot;</span> <span class="o">+</span> <span class="n">name</span> <span class="o">+</span> <span class="n">tiles</span>
+<span class="n">name</span> <span class="o">=</span> <span class="s2">"Paracou"</span>
+<span class="n">tiles</span> <span class="o">=</span> <span class="s2">"/tilesMS_"</span> <span class="o">+</span> <span class="n">appends</span> <span class="o">+</span> <span class="s2">"/train"</span>
+<span class="n">train_location</span> <span class="o">=</span> <span class="s2">"/content/drive/MyDrive/WORK/detectree2/data/"</span> <span class="o">+</span> <span class="n">name</span> <span class="o">+</span> <span class="n">tiles</span>
 <span class="n">dataset_dicts</span> <span class="o">=</span> <span class="n">combine_dicts</span><span class="p">(</span><span class="n">train_location</span><span class="p">,</span> <span class="n">val_fold</span><span class="p">)</span>
-<span class="n">trees_metadata</span> <span class="o">=</span> <span class="n">MetadataCatalog</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">name</span> <span class="o">+</span> <span class="s2">&quot;_train&quot;</span><span class="p">)</span>
+<span class="n">trees_metadata</span> <span class="o">=</span> <span class="n">MetadataCatalog</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">name</span> <span class="o">+</span> <span class="s2">"_train"</span><span class="p">)</span>
 
 <span class="c1"># Function to normalize and convert multi-band image to RGB if needed</span>
 <span class="k">def</span><span class="w"> </span><span class="nf">prepare_image_for_visualization</span><span class="p">(</span><span class="n">image</span><span class="p">):</span>
    <span class="k">if</span> <span class="n">image</span><span class="o">.</span><span class="n">shape</span><span class="p">[</span><span class="mi">2</span><span class="p">]</span> <span class="o">==</span> <span class="mi">3</span><span class="p">:</span>
-      <span class="c1"># If the image has 3 bands, assume it&#39;s RGB</span>
+      <span class="c1"># If the image has 3 bands, assume it's RGB</span>
       <span class="n">image</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">stack</span><span class="p">([</span>
             <span class="n">cv2</span><span class="o">.</span><span class="n">normalize</span><span class="p">(</span><span class="n">image</span><span class="p">[:,</span> <span class="p">:,</span> <span class="n">i</span><span class="p">],</span> <span class="kc">None</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">255</span><span class="p">,</span> <span class="n">cv2</span><span class="o">.</span><span class="n">NORM_MINMAX</span><span class="p">)</span>
             <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">3</span><span class="p">)</span>
@@ -412,7 +412,7 @@ multispectral (<code class="docutils literal notranslate"><span class="pre">.tif
 
 <span class="c1"># Visualize each image in the dataset</span>
 <span class="k">for</span> <span class="n">d</span> <span class="ow">in</span> <span class="n">dataset_dicts</span><span class="p">:</span>
-   <span class="k">with</span> <span class="n">rasterio</span><span class="o">.</span><span class="n">open</span><span class="p">(</span><span class="n">d</span><span class="p">[</span><span class="s2">&quot;file_name&quot;</span><span class="p">])</span> <span class="k">as</span> <span class="n">src</span><span class="p">:</span>
+   <span class="k">with</span> <span class="n">rasterio</span><span class="o">.</span><span class="n">open</span><span class="p">(</span><span class="n">d</span><span class="p">[</span><span class="s2">"file_name"</span><span class="p">])</span> <span class="k">as</span> <span class="n">src</span><span class="p">:</span>
       <span class="n">img</span> <span class="o">=</span> <span class="n">src</span><span class="o">.</span><span class="n">read</span><span class="p">()</span>  <span class="c1"># Read all bands</span>
       <span class="n">img</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">transpose</span><span class="p">(</span><span class="n">img</span><span class="p">,</span> <span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">0</span><span class="p">))</span>  <span class="c1"># Convert to HWC format</span>
       <span class="n">img</span> <span class="o">=</span> <span class="n">prepare_image_for_visualization</span><span class="p">(</span><span class="n">img</span><span class="p">)</span>  <span class="c1"># Normalize and prepare for visualization</span>

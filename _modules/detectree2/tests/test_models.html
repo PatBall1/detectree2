@@ -93,13 +93,13 @@
 <a class="viewcode-back" href="../../../detectree2.tests.html#detectree2.tests.test_models.TestCase.test_detectron2">[docs]</a>
     <span class="k">def</span><span class="w"> </span><span class="nf">test_detectron2</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
         <span class="c1"># !wget http://images.cocodataset.org/val2017/000000439715.jpg -O input.jpg</span>
-        <span class="n">im</span> <span class="o">=</span> <span class="n">cv2</span><span class="o">.</span><span class="n">imread</span><span class="p">(</span><span class="s2">&quot;./detectree2/tests/input/input.jpg&quot;</span><span class="p">)</span>
+        <span class="n">im</span> <span class="o">=</span> <span class="n">cv2</span><span class="o">.</span><span class="n">imread</span><span class="p">(</span><span class="s2">"./detectree2/tests/input/input.jpg"</span><span class="p">)</span>
         <span class="n">cfg</span> <span class="o">=</span> <span class="n">get_cfg</span><span class="p">()</span>
-        <span class="n">cfg</span><span class="o">.</span><span class="n">MODEL</span><span class="o">.</span><span class="n">DEVICE</span> <span class="o">=</span> <span class="s1">&#39;cpu&#39;</span>
-        <span class="n">cfg</span><span class="o">.</span><span class="n">merge_from_file</span><span class="p">(</span><span class="n">model_zoo</span><span class="o">.</span><span class="n">get_config_file</span><span class="p">(</span><span class="s2">&quot;COCO-InstanceSegmentation/mask_rcnn_R_101_FPN_3x.yaml&quot;</span><span class="p">))</span>
+        <span class="n">cfg</span><span class="o">.</span><span class="n">MODEL</span><span class="o">.</span><span class="n">DEVICE</span> <span class="o">=</span> <span class="s1">'cpu'</span>
+        <span class="n">cfg</span><span class="o">.</span><span class="n">merge_from_file</span><span class="p">(</span><span class="n">model_zoo</span><span class="o">.</span><span class="n">get_config_file</span><span class="p">(</span><span class="s2">"COCO-InstanceSegmentation/mask_rcnn_R_101_FPN_3x.yaml"</span><span class="p">))</span>
         <span class="n">cfg</span><span class="o">.</span><span class="n">MODEL</span><span class="o">.</span><span class="n">ROI_HEADS</span><span class="o">.</span><span class="n">SCORE_THRESH_TEST</span> <span class="o">=</span> <span class="mf">0.5</span>
-        <span class="n">cfg</span><span class="o">.</span><span class="n">MODEL</span><span class="o">.</span><span class="n">WEIGHTS</span> <span class="o">=</span> <span class="s2">&quot;detectron2://COCO-Detection/faster_rcnn_R_101_FPN_3x/137851257/model_final_f6e8b1.pkl&quot;</span>
-        <span class="n">cfg</span><span class="o">.</span><span class="n">MODEL</span><span class="o">.</span><span class="n">WEIGHTS</span> <span class="o">=</span> <span class="s1">&#39;https://dl.fbaipublicfiles.com/detectron2/COCO-InstanceSegmentation/mask_rcnn_R_101_FPN_3x/138205316/model_final_a3ec72.pkl&#39;</span>  <span class="c1"># noqa: E501</span>
+        <span class="n">cfg</span><span class="o">.</span><span class="n">MODEL</span><span class="o">.</span><span class="n">WEIGHTS</span> <span class="o">=</span> <span class="s2">"detectron2://COCO-Detection/faster_rcnn_R_101_FPN_3x/137851257/model_final_f6e8b1.pkl"</span>
+        <span class="n">cfg</span><span class="o">.</span><span class="n">MODEL</span><span class="o">.</span><span class="n">WEIGHTS</span> <span class="o">=</span> <span class="s1">'https://dl.fbaipublicfiles.com/detectron2/COCO-InstanceSegmentation/mask_rcnn_R_101_FPN_3x/138205316/model_final_a3ec72.pkl'</span>  <span class="c1"># noqa: E501</span>
         <span class="n">predictor</span> <span class="o">=</span> <span class="n">DefaultPredictor</span><span class="p">(</span><span class="n">cfg</span><span class="p">)</span>
         <span class="n">outputs</span> <span class="o">=</span> <span class="n">predictor</span><span class="p">(</span><span class="n">im</span><span class="p">)</span>
         <span class="nb">print</span><span class="p">(</span><span class="n">outputs</span><span class="p">)</span>
@@ -108,27 +108,27 @@
 
 
     <span class="c1"># @pytest.mark.dependency(</span>
-    <span class="c1">#     depends=[&quot;tests/test_preprocessing::test_tiling&quot;, &quot;tests/test_preprocessing::test_to_traintest_folders&quot;],</span>
-    <span class="c1">#     scope=&#39;session&#39;</span>
+    <span class="c1">#     depends=["tests/test_preprocessing::test_tiling", "tests/test_preprocessing::test_to_traintest_folders"],</span>
+    <span class="c1">#     scope='session'</span>
     <span class="c1"># )</span>
     <span class="c1"># def test_train(self):</span>
-    <span class="c1">#     &quot;&quot;&quot;Integration test: Training on Paracou dataset for a single step.</span>
+    <span class="c1">#     """Integration test: Training on Paracou dataset for a single step.</span>
 
     <span class="c1">#     Run on CPU.</span>
-    <span class="c1">#     &quot;&quot;&quot;</span>
+    <span class="c1">#     """</span>
     <span class="c1">#     from detectree2.models.train import (MyTrainer, register_train_data,</span>
     <span class="c1">#                                          setup_cfg)</span>
     <span class="c1">#     val_fold = 1</span>
-    <span class="c1">#     site_path = os.path.abspath(&quot;detectree2-data&quot;)</span>
-    <span class="c1">#     train_location = os.path.join(site_path, &#39;ref-out/paracou/train_test_tiles/train/&#39;)</span>
-    <span class="c1">#     register_train_data(train_location, &quot;Paracou&quot;, val_fold)</span>
+    <span class="c1">#     site_path = os.path.abspath("detectree2-data")</span>
+    <span class="c1">#     train_location = os.path.join(site_path, 'ref-out/paracou/train_test_tiles/train/')</span>
+    <span class="c1">#     register_train_data(train_location, "Paracou", val_fold)</span>
     <span class="c1">#     # 10.5281/zenodo.5515408</span>
-    <span class="c1">#     model = &quot;COCO-InstanceSegmentation/mask_rcnn_R_101_FPN_3x.yaml&quot;</span>
-    <span class="c1">#     trains = (&#39;Paracou_train&#39;,)</span>
-    <span class="c1">#     tests = (&#39;Paracou_val&#39;,)</span>
-    <span class="c1">#     out_dir = os.path.join(site_path, &quot;paracou-out/train_outputs&quot;)</span>
+    <span class="c1">#     model = "COCO-InstanceSegmentation/mask_rcnn_R_101_FPN_3x.yaml"</span>
+    <span class="c1">#     trains = ('Paracou_train',)</span>
+    <span class="c1">#     tests = ('Paracou_val',)</span>
+    <span class="c1">#     out_dir = os.path.join(site_path, "paracou-out/train_outputs")</span>
     <span class="c1">#     cfg = setup_cfg(model, trains, tests, warm_iter=1, workers=1, eval_period=10, max_iter=1, out_dir=out_dir)</span>
-    <span class="c1">#     cfg.MODEL.DEVICE = &#39;cpu&#39;</span>
+    <span class="c1">#     cfg.MODEL.DEVICE = 'cpu'</span>
     <span class="c1">#     trainer = MyTrainer(cfg, patience=10)</span>
     <span class="c1">#     trainer.resume_or_load(resume=False)</span>
     <span class="c1">#     trainer.train()</span>

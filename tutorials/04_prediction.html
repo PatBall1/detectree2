@@ -108,12 +108,12 @@
 approximately the same size as those trained on (typically ~ 100 m). A buffer (here 30 m) should be included so that we
 can discard the partial crowns predicted at the edge of tiles.</p>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="c1"># Path to site folder and orthomosaic</span>
-<span class="n">site_path</span> <span class="o">=</span> <span class="s2">&quot;/path/to/data/BCI_50ha&quot;</span>
-<span class="n">img_path</span> <span class="o">=</span> <span class="n">site_path</span> <span class="o">+</span> <span class="s2">&quot;/rgb/2015.06.10_07cm_ORTHO.tif&quot;</span>
-<span class="n">tiles_path</span> <span class="o">=</span> <span class="n">site_path</span> <span class="o">+</span> <span class="s2">&quot;/tilespred/&quot;</span>
+<span class="n">site_path</span> <span class="o">=</span> <span class="s2">"/path/to/data/BCI_50ha"</span>
+<span class="n">img_path</span> <span class="o">=</span> <span class="n">site_path</span> <span class="o">+</span> <span class="s2">"/rgb/2015.06.10_07cm_ORTHO.tif"</span>
+<span class="n">tiles_path</span> <span class="o">=</span> <span class="n">site_path</span> <span class="o">+</span> <span class="s2">"/tilespred/"</span>
 
 <span class="c1"># Location of trained model</span>
-<span class="n">model_path</span> <span class="o">=</span> <span class="s2">&quot;/path/to/models/220629_ParacouSepilokDanum_JB.pth&quot;</span>
+<span class="n">model_path</span> <span class="o">=</span> <span class="s2">"/path/to/models/220629_ParacouSepilokDanum_JB.pth"</span>
 
 <span class="c1"># Specify tiling</span>
 <span class="n">buffer</span> <span class="o">=</span> <span class="mi">30</span>
@@ -133,20 +133,20 @@ for training.</p>
 </pre></div>
 </div>
 <p>Point to a trained model, set up the configuration state and make predictions on the tiles.</p>
-<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">trained_model</span> <span class="o">=</span> <span class="s2">&quot;./230103_randresize_full.pth&quot;</span>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">trained_model</span> <span class="o">=</span> <span class="s2">"./230103_randresize_full.pth"</span>
 <span class="n">cfg</span> <span class="o">=</span> <span class="n">setup_cfg</span><span class="p">(</span><span class="n">update_model</span><span class="o">=</span><span class="n">trained_model</span><span class="p">)</span>
 <span class="n">predict_on_data</span><span class="p">(</span><span class="n">tiles_path</span><span class="p">,</span> <span class="n">predictor</span><span class="o">=</span><span class="n">DefaultPredictor</span><span class="p">(</span><span class="n">cfg</span><span class="p">))</span>
 </pre></div>
 </div>
 <p>Once the predictions have been made on the tiles, it is necessary to project them back into geographic space.</p>
-<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">project_to_geojson</span><span class="p">(</span><span class="n">tiles_path</span><span class="p">,</span> <span class="n">tiles_path</span> <span class="o">+</span> <span class="s2">&quot;predictions/&quot;</span><span class="p">,</span> <span class="n">tiles_path</span> <span class="o">+</span> <span class="s2">&quot;predictions_geo/&quot;</span><span class="p">)</span>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">project_to_geojson</span><span class="p">(</span><span class="n">tiles_path</span><span class="p">,</span> <span class="n">tiles_path</span> <span class="o">+</span> <span class="s2">"predictions/"</span><span class="p">,</span> <span class="n">tiles_path</span> <span class="o">+</span> <span class="s2">"predictions_geo/"</span><span class="p">)</span>
 </pre></div>
 </div>
 <p>To create a useful output it is necessary to stitch the crowns together while handling overlaps in the buffer.
 Invalid geometries may arise when converting from a mask to a polygon - it is usually best to simply remove these.
 Cleaning the crowns will remove instances where there is large overlaps between predicted crowns (removing the
 predictions with lower confidence).</p>
-<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">crowns</span> <span class="o">=</span> <span class="n">stitch_crowns</span><span class="p">(</span><span class="n">tiles_path</span> <span class="o">+</span> <span class="s2">&quot;predictions_geo/&quot;</span><span class="p">,</span> <span class="mi">1</span><span class="p">)</span>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">crowns</span> <span class="o">=</span> <span class="n">stitch_crowns</span><span class="p">(</span><span class="n">tiles_path</span> <span class="o">+</span> <span class="s2">"predictions_geo/"</span><span class="p">,</span> <span class="mi">1</span><span class="p">)</span>
 <span class="n">clean</span> <span class="o">=</span> <span class="n">clean_crowns</span><span class="p">(</span><span class="n">crowns</span><span class="p">,</span> <span class="mf">0.6</span><span class="p">,</span> <span class="n">confidence</span><span class="o">=</span><span class="mi">0</span><span class="p">)</span> <span class="c1"># set a confidence&gt;0 to filter out less confident crowns</span>
 </pre></div>
 </div>
@@ -155,7 +155,7 @@ includes crowns of all confidence scores (0%-100%) as <code class="docutils lite
 confidence will be poor quality so it is usually preferable to filter these out. A suitable threshold can be determined
 by eye in QGIS or implemented as single line in Python. <code class="docutils literal notranslate"><span class="pre">Confidence_score</span></code> is a column in the <code class="docutils literal notranslate"><span class="pre">crowns</span></code> GeoDataFrame
 and is considered a tunable parameter.</p>
-<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">clean</span> <span class="o">=</span> <span class="n">clean</span><span class="p">[</span><span class="n">clean</span><span class="p">[</span><span class="s2">&quot;Confidence_score&quot;</span><span class="p">]</span> <span class="o">&gt;</span> <span class="mf">0.5</span><span class="p">]</span> <span class="c1"># step included for illustration - can be done in clean_crowns func</span>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">clean</span> <span class="o">=</span> <span class="n">clean</span><span class="p">[</span><span class="n">clean</span><span class="p">[</span><span class="s2">"Confidence_score"</span><span class="p">]</span> <span class="o">&gt;</span> <span class="mf">0.5</span><span class="p">]</span> <span class="c1"># step included for illustration - can be done in clean_crowns func</span>
 </pre></div>
 </div>
 <p>The outputted crown polygons will have many vertices because they are generated from a mask which is pixelwise. If you
@@ -166,7 +166,7 @@ the coordinate reference system of the GeoSeries (meters when working with UTM).
 </pre></div>
 </div>
 <p>Once we’re happy with the crown map, save the crowns to file.</p>
-<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">clean</span><span class="o">.</span><span class="n">to_file</span><span class="p">(</span><span class="n">site_path</span> <span class="o">+</span> <span class="s2">&quot;/crowns_out.gpkg&quot;</span><span class="p">)</span>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">clean</span><span class="o">.</span><span class="n">to_file</span><span class="p">(</span><span class="n">site_path</span> <span class="o">+</span> <span class="s2">"/crowns_out.gpkg"</span><span class="p">)</span>
 </pre></div>
 </div>
 </section>

@@ -103,16 +103,16 @@ configuration for single and multi-class problems, and how to evaluate model per
 <p>For <strong>single-class</strong> datasets:</p>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">detectree2.models.train</span><span class="w"> </span><span class="kn">import</span> <span class="n">register_train_data</span>
 
-<span class="n">train_location</span> <span class="o">=</span> <span class="s2">&quot;/path/to/Danum/tiles/train/&quot;</span>
-<span class="n">register_train_data</span><span class="p">(</span><span class="n">train_location</span><span class="p">,</span> <span class="s1">&#39;Danum&#39;</span><span class="p">,</span> <span class="n">val_fold</span><span class="o">=</span><span class="mi">5</span><span class="p">)</span>
+<span class="n">train_location</span> <span class="o">=</span> <span class="s2">"/path/to/Danum/tiles/train/"</span>
+<span class="n">register_train_data</span><span class="p">(</span><span class="n">train_location</span><span class="p">,</span> <span class="s1">'Danum'</span><span class="p">,</span> <span class="n">val_fold</span><span class="o">=</span><span class="mi">5</span><span class="p">)</span>
 </pre></div>
 </div>
 <p>For <strong>multi-class</strong> datasets, you must also provide the path to the <code class="docutils literal notranslate"><span class="pre">class_to_idx.json</span></code> file you created during data preparation. This ensures the model knows about all possible classes.</p>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">detectree2.models.train</span><span class="w"> </span><span class="kn">import</span> <span class="n">register_train_data</span>
 
-<span class="n">train_dir</span> <span class="o">=</span> <span class="s2">&quot;/path/to/Danum_lianas/tiles/train&quot;</span>
-<span class="n">class_mapping_file</span> <span class="o">=</span> <span class="s2">&quot;/path/to/Danum_lianas/tiles/class_to_idx.json&quot;</span>
-<span class="n">data_name</span> <span class="o">=</span> <span class="s2">&quot;DanumLiana&quot;</span>
+<span class="n">train_dir</span> <span class="o">=</span> <span class="s2">"/path/to/Danum_lianas/tiles/train"</span>
+<span class="n">class_mapping_file</span> <span class="o">=</span> <span class="s2">"/path/to/Danum_lianas/tiles/class_to_idx.json"</span>
+<span class="n">data_name</span> <span class="o">=</span> <span class="s2">"DanumLiana"</span>
 
 <span class="n">register_train_data</span><span class="p">(</span><span class="n">train_dir</span><span class="p">,</span> <span class="n">data_name</span><span class="p">,</span> <span class="n">val_fold</span><span class="o">=</span><span class="mi">5</span><span class="p">,</span> <span class="n">class_mapping_file</span><span class="o">=</span><span class="n">class_mapping_file</span><span class="p">)</span>
 </pre></div>
@@ -124,12 +124,12 @@ configuration for single and multi-class problems, and how to evaluate model per
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">detectree2.models.train</span><span class="w"> </span><span class="kn">import</span> <span class="n">setup_cfg</span>
 
 <span class="c1"># Set the base (pre-trained) model from the detectron2 model_zoo</span>
-<span class="n">base_model</span> <span class="o">=</span> <span class="s2">&quot;COCO-InstanceSegmentation/mask_rcnn_R_101_FPN_3x.yaml&quot;</span>
+<span class="n">base_model</span> <span class="o">=</span> <span class="s2">"COCO-InstanceSegmentation/mask_rcnn_R_101_FPN_3x.yaml"</span>
 
-<span class="n">trains</span> <span class="o">=</span> <span class="p">(</span><span class="s2">&quot;Danum_train&quot;</span><span class="p">,</span> <span class="s2">&quot;Paracou_train&quot;</span><span class="p">)</span> <span class="c1"># Registered train data</span>
-<span class="n">tests</span> <span class="o">=</span> <span class="p">(</span><span class="s2">&quot;Danum_val&quot;</span><span class="p">,</span> <span class="s2">&quot;Paracou_val&quot;</span><span class="p">)</span>     <span class="c1"># Registered validation data</span>
+<span class="n">trains</span> <span class="o">=</span> <span class="p">(</span><span class="s2">"Danum_train"</span><span class="p">,</span> <span class="s2">"Paracou_train"</span><span class="p">)</span> <span class="c1"># Registered train data</span>
+<span class="n">tests</span> <span class="o">=</span> <span class="p">(</span><span class="s2">"Danum_val"</span><span class="p">,</span> <span class="s2">"Paracou_val"</span><span class="p">)</span>     <span class="c1"># Registered validation data</span>
 
-<span class="n">out_dir</span> <span class="o">=</span> <span class="s2">&quot;./train_outputs&quot;</span>
+<span class="n">out_dir</span> <span class="o">=</span> <span class="s2">"./train_outputs"</span>
 
 <span class="n">cfg</span> <span class="o">=</span> <span class="n">setup_cfg</span><span class="p">(</span><span class="n">base_model</span><span class="p">,</span> <span class="n">trains</span><span class="p">,</span> <span class="n">tests</span><span class="p">,</span> <span class="n">workers</span><span class="o">=</span><span class="mi">4</span><span class="p">,</span> <span class="n">eval_period</span><span class="o">=</span><span class="mi">100</span><span class="p">,</span> <span class="n">max_iter</span><span class="o">=</span><span class="mi">3000</span><span class="p">,</span> <span class="n">out_dir</span><span class="o">=</span><span class="n">out_dir</span><span class="p">)</span>
 </pre></div>
@@ -138,19 +138,19 @@ configuration for single and multi-class problems, and how to evaluate model per
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="c1"># Download a pre-trained model</span>
 <span class="c1"># !wget https://zenodo.org/records/15863800/files/250312_flexi.pth</span>
 
-<span class="n">trained_model</span> <span class="o">=</span> <span class="s2">&quot;./250312_flexi.pth&quot;</span>
+<span class="n">trained_model</span> <span class="o">=</span> <span class="s2">"./250312_flexi.pth"</span>
 <span class="n">cfg</span> <span class="o">=</span> <span class="n">setup_cfg</span><span class="p">(</span><span class="n">base_model</span><span class="p">,</span> <span class="n">trains</span><span class="p">,</span> <span class="n">tests</span><span class="p">,</span> <span class="n">trained_model</span><span class="p">,</span> <span class="n">workers</span><span class="o">=</span><span class="mi">4</span><span class="p">,</span> <span class="n">eval_period</span><span class="o">=</span><span class="mi">100</span><span class="p">,</span> <span class="n">max_iter</span><span class="o">=</span><span class="mi">3000</span><span class="p">,</span> <span class="n">out_dir</span><span class="o">=</span><span class="n">out_dir</span><span class="p">)</span>
 </pre></div>
 </div>
 <p>For <strong>multi-class</strong> training, you must pass the <code class="docutils literal notranslate"><span class="pre">class_mapping_file</span></code> to the configuration setup. This automatically registers the correct number of classes with the model.</p>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">cfg</span> <span class="o">=</span> <span class="n">setup_cfg</span><span class="p">(</span>
-    <span class="n">base_model</span><span class="o">=</span><span class="s2">&quot;COCO-InstanceSegmentation/mask_rcnn_R_101_FPN_3x.yaml&quot;</span><span class="p">,</span>
-    <span class="n">trains</span><span class="o">=</span><span class="p">(</span><span class="s2">&quot;DanumLiana_train&quot;</span><span class="p">,),</span>
-    <span class="n">tests</span><span class="o">=</span><span class="p">(</span><span class="s2">&quot;DanumLiana_val&quot;</span><span class="p">,),</span>
+    <span class="n">base_model</span><span class="o">=</span><span class="s2">"COCO-InstanceSegmentation/mask_rcnn_R_101_FPN_3x.yaml"</span><span class="p">,</span>
+    <span class="n">trains</span><span class="o">=</span><span class="p">(</span><span class="s2">"DanumLiana_train"</span><span class="p">,),</span>
+    <span class="n">tests</span><span class="o">=</span><span class="p">(</span><span class="s2">"DanumLiana_val"</span><span class="p">,),</span>
     <span class="n">max_iter</span><span class="o">=</span><span class="mi">50000</span><span class="p">,</span>
     <span class="n">eval_period</span><span class="o">=</span><span class="mi">50</span><span class="p">,</span>
     <span class="n">base_lr</span><span class="o">=</span><span class="mf">0.003</span><span class="p">,</span>
-    <span class="n">out_dir</span><span class="o">=</span><span class="s2">&quot;./liana_outputs&quot;</span><span class="p">,</span>
+    <span class="n">out_dir</span><span class="o">=</span><span class="s2">"./liana_outputs"</span><span class="p">,</span>
     <span class="n">class_mapping_file</span><span class="o">=</span><span class="n">class_mapping_file</span>
 <span class="p">)</span>
 </pre></div>
@@ -177,7 +177,7 @@ configuration for single and multi-class problems, and how to evaluate model per
 </div>
 <p>If the input data is RGB, additional augmentations will be applied to adjust the brightness, contrast, saturation, and lighting of the images.</p>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="c1"># Additional augmentations for RGB images</span>
-<span class="k">if</span> <span class="n">cfg</span><span class="o">.</span><span class="n">IMGMODE</span> <span class="o">==</span> <span class="s2">&quot;rgb&quot;</span><span class="p">:</span>
+<span class="k">if</span> <span class="n">cfg</span><span class="o">.</span><span class="n">IMGMODE</span> <span class="o">==</span> <span class="s2">"rgb"</span><span class="p">:</span>
    <span class="n">augmentations</span><span class="o">.</span><span class="n">extend</span><span class="p">([</span>
          <span class="n">T</span><span class="o">.</span><span class="n">RandomBrightness</span><span class="p">(</span><span class="mf">0.7</span><span class="p">,</span> <span class="mf">1.5</span><span class="p">),</span>
          <span class="n">T</span><span class="o">.</span><span class="n">RandomLighting</span><span class="p">(</span><span class="mf">0.7</span><span class="p">),</span>
@@ -200,20 +200,20 @@ configuration for single and multi-class problems, and how to evaluate model per
 <span class="kn">import</span><span class="w"> </span><span class="nn">matplotlib.pyplot</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">plt</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">detectree2.models.train</span><span class="w"> </span><span class="kn">import</span> <span class="n">load_json_arr</span>
 
-<span class="n">experiment_folder</span> <span class="o">=</span> <span class="s2">&quot;./train_outputs&quot;</span>
-<span class="n">experiment_metrics</span> <span class="o">=</span> <span class="n">load_json_arr</span><span class="p">(</span><span class="n">experiment_folder</span> <span class="o">+</span> <span class="s1">&#39;/metrics.json&#39;</span><span class="p">)</span>
+<span class="n">experiment_folder</span> <span class="o">=</span> <span class="s2">"./train_outputs"</span>
+<span class="n">experiment_metrics</span> <span class="o">=</span> <span class="n">load_json_arr</span><span class="p">(</span><span class="n">experiment_folder</span> <span class="o">+</span> <span class="s1">'/metrics.json'</span><span class="p">)</span>
 
 <span class="n">plt</span><span class="o">.</span><span class="n">plot</span><span class="p">(</span>
-   <span class="p">[</span><span class="n">x</span><span class="p">[</span><span class="s1">&#39;iteration&#39;</span><span class="p">]</span> <span class="k">for</span> <span class="n">x</span> <span class="ow">in</span> <span class="n">experiment_metrics</span> <span class="k">if</span> <span class="s1">&#39;validation_loss&#39;</span> <span class="ow">in</span> <span class="n">x</span><span class="p">],</span>
-   <span class="p">[</span><span class="n">x</span><span class="p">[</span><span class="s1">&#39;validation_loss&#39;</span><span class="p">]</span> <span class="k">for</span> <span class="n">x</span> <span class="ow">in</span> <span class="n">experiment_metrics</span> <span class="k">if</span> <span class="s1">&#39;validation_loss&#39;</span> <span class="ow">in</span> <span class="n">x</span><span class="p">],</span> <span class="n">label</span><span class="o">=</span><span class="s1">&#39;Total Validation Loss&#39;</span><span class="p">,</span> <span class="n">color</span><span class="o">=</span><span class="s1">&#39;red&#39;</span><span class="p">)</span>
+   <span class="p">[</span><span class="n">x</span><span class="p">[</span><span class="s1">'iteration'</span><span class="p">]</span> <span class="k">for</span> <span class="n">x</span> <span class="ow">in</span> <span class="n">experiment_metrics</span> <span class="k">if</span> <span class="s1">'validation_loss'</span> <span class="ow">in</span> <span class="n">x</span><span class="p">],</span>
+   <span class="p">[</span><span class="n">x</span><span class="p">[</span><span class="s1">'validation_loss'</span><span class="p">]</span> <span class="k">for</span> <span class="n">x</span> <span class="ow">in</span> <span class="n">experiment_metrics</span> <span class="k">if</span> <span class="s1">'validation_loss'</span> <span class="ow">in</span> <span class="n">x</span><span class="p">],</span> <span class="n">label</span><span class="o">=</span><span class="s1">'Total Validation Loss'</span><span class="p">,</span> <span class="n">color</span><span class="o">=</span><span class="s1">'red'</span><span class="p">)</span>
 <span class="n">plt</span><span class="o">.</span><span class="n">plot</span><span class="p">(</span>
-   <span class="p">[</span><span class="n">x</span><span class="p">[</span><span class="s1">&#39;iteration&#39;</span><span class="p">]</span> <span class="k">for</span> <span class="n">x</span> <span class="ow">in</span> <span class="n">experiment_metrics</span> <span class="k">if</span> <span class="s1">&#39;total_loss&#39;</span> <span class="ow">in</span> <span class="n">x</span><span class="p">],</span>
-   <span class="p">[</span><span class="n">x</span><span class="p">[</span><span class="s1">&#39;total_loss&#39;</span><span class="p">]</span> <span class="k">for</span> <span class="n">x</span> <span class="ow">in</span> <span class="n">experiment_metrics</span> <span class="k">if</span> <span class="s1">&#39;total_loss&#39;</span> <span class="ow">in</span> <span class="n">x</span><span class="p">],</span> <span class="n">label</span><span class="o">=</span><span class="s1">&#39;Total Training Loss&#39;</span><span class="p">)</span>
+   <span class="p">[</span><span class="n">x</span><span class="p">[</span><span class="s1">'iteration'</span><span class="p">]</span> <span class="k">for</span> <span class="n">x</span> <span class="ow">in</span> <span class="n">experiment_metrics</span> <span class="k">if</span> <span class="s1">'total_loss'</span> <span class="ow">in</span> <span class="n">x</span><span class="p">],</span>
+   <span class="p">[</span><span class="n">x</span><span class="p">[</span><span class="s1">'total_loss'</span><span class="p">]</span> <span class="k">for</span> <span class="n">x</span> <span class="ow">in</span> <span class="n">experiment_metrics</span> <span class="k">if</span> <span class="s1">'total_loss'</span> <span class="ow">in</span> <span class="n">x</span><span class="p">],</span> <span class="n">label</span><span class="o">=</span><span class="s1">'Total Training Loss'</span><span class="p">)</span>
 
-<span class="n">plt</span><span class="o">.</span><span class="n">legend</span><span class="p">(</span><span class="n">loc</span><span class="o">=</span><span class="s1">&#39;upper right&#39;</span><span class="p">)</span>
-<span class="n">plt</span><span class="o">.</span><span class="n">title</span><span class="p">(</span><span class="s1">&#39;Comparison of the training and validation loss of detectree2&#39;</span><span class="p">)</span>
-<span class="n">plt</span><span class="o">.</span><span class="n">ylabel</span><span class="p">(</span><span class="s1">&#39;Total Loss&#39;</span><span class="p">)</span>
-<span class="n">plt</span><span class="o">.</span><span class="n">xlabel</span><span class="p">(</span><span class="s1">&#39;Number of Iterations&#39;</span><span class="p">)</span>
+<span class="n">plt</span><span class="o">.</span><span class="n">legend</span><span class="p">(</span><span class="n">loc</span><span class="o">=</span><span class="s1">'upper right'</span><span class="p">)</span>
+<span class="n">plt</span><span class="o">.</span><span class="n">title</span><span class="p">(</span><span class="s1">'Comparison of the training and validation loss of detectree2'</span><span class="p">)</span>
+<span class="n">plt</span><span class="o">.</span><span class="n">ylabel</span><span class="p">(</span><span class="s1">'Total Loss'</span><span class="p">)</span>
+<span class="n">plt</span><span class="o">.</span><span class="n">xlabel</span><span class="p">(</span><span class="s1">'Number of Iterations'</span><span class="p">)</span>
 <span class="n">plt</span><span class="o">.</span><span class="n">show</span><span class="p">()</span>
 </pre></div>
 </div>
@@ -221,13 +221,13 @@ configuration for single and multi-class problems, and how to evaluate model per
 </a>
 <p>To understand how segmentation performance improves, you can also plot the AP50 score over iterations.</p>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">plt</span><span class="o">.</span><span class="n">plot</span><span class="p">(</span>
-   <span class="p">[</span><span class="n">x</span><span class="p">[</span><span class="s1">&#39;iteration&#39;</span><span class="p">]</span> <span class="k">for</span> <span class="n">x</span> <span class="ow">in</span> <span class="n">experiment_metrics</span> <span class="k">if</span> <span class="s1">&#39;bbox/AP50&#39;</span> <span class="ow">in</span> <span class="n">x</span><span class="p">],</span>
-   <span class="p">[</span><span class="n">x</span><span class="p">[</span><span class="s1">&#39;bbox/AP50&#39;</span><span class="p">]</span> <span class="k">for</span> <span class="n">x</span> <span class="ow">in</span> <span class="n">experiment_metrics</span> <span class="k">if</span> <span class="s1">&#39;bbox/AP50&#39;</span> <span class="ow">in</span> <span class="n">x</span><span class="p">],</span> <span class="n">label</span><span class="o">=</span><span class="s1">&#39;Validation AP50&#39;</span><span class="p">)</span>
+   <span class="p">[</span><span class="n">x</span><span class="p">[</span><span class="s1">'iteration'</span><span class="p">]</span> <span class="k">for</span> <span class="n">x</span> <span class="ow">in</span> <span class="n">experiment_metrics</span> <span class="k">if</span> <span class="s1">'bbox/AP50'</span> <span class="ow">in</span> <span class="n">x</span><span class="p">],</span>
+   <span class="p">[</span><span class="n">x</span><span class="p">[</span><span class="s1">'bbox/AP50'</span><span class="p">]</span> <span class="k">for</span> <span class="n">x</span> <span class="ow">in</span> <span class="n">experiment_metrics</span> <span class="k">if</span> <span class="s1">'bbox/AP50'</span> <span class="ow">in</span> <span class="n">x</span><span class="p">],</span> <span class="n">label</span><span class="o">=</span><span class="s1">'Validation AP50'</span><span class="p">)</span>
 
-<span class="n">plt</span><span class="o">.</span><span class="n">legend</span><span class="p">(</span><span class="n">loc</span><span class="o">=</span><span class="s1">&#39;lower right&#39;</span><span class="p">)</span>
-<span class="n">plt</span><span class="o">.</span><span class="n">title</span><span class="p">(</span><span class="s1">&#39;Validation AP50 over training iterations&#39;</span><span class="p">)</span>
-<span class="n">plt</span><span class="o">.</span><span class="n">ylabel</span><span class="p">(</span><span class="s1">&#39;AP50&#39;</span><span class="p">)</span>
-<span class="n">plt</span><span class="o">.</span><span class="n">xlabel</span><span class="p">(</span><span class="s1">&#39;Number of Iterations&#39;</span><span class="p">)</span>
+<span class="n">plt</span><span class="o">.</span><span class="n">legend</span><span class="p">(</span><span class="n">loc</span><span class="o">=</span><span class="s1">'lower right'</span><span class="p">)</span>
+<span class="n">plt</span><span class="o">.</span><span class="n">title</span><span class="p">(</span><span class="s1">'Validation AP50 over training iterations'</span><span class="p">)</span>
+<span class="n">plt</span><span class="o">.</span><span class="n">ylabel</span><span class="p">(</span><span class="s1">'AP50'</span><span class="p">)</span>
+<span class="n">plt</span><span class="o">.</span><span class="n">xlabel</span><span class="p">(</span><span class="s1">'Number of Iterations'</span><span class="p">)</span>
 <span class="n">plt</span><span class="o">.</span><span class="n">show</span><span class="p">()</span>
 </pre></div>
 </div>

@@ -107,7 +107,7 @@ walkthrough to get you from an orthomosaic to a final crown prediction map.</p>
 </ol>
 <p>Before getting started ensure <code class="docutils literal notranslate"><span class="pre">detectree2</span></code> is installed:</p>
 <div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp gp-VirtualEnv">(.venv)</span> <span class="gp">$ </span>pip<span class="w"> </span>install<span class="w"> </span>torch<span class="w"> </span>torchvision
-<span class="gp gp-VirtualEnv">(.venv)</span> <span class="gp">$ </span>pip<span class="w"> </span>install<span class="w"> </span><span class="s1">&#39;git+https://github.com/facebookresearch/detectron2.git&#39;</span>
+<span class="gp gp-VirtualEnv">(.venv)</span> <span class="gp">$ </span>pip<span class="w"> </span>install<span class="w"> </span><span class="s1">'git+https://github.com/facebookresearch/detectron2.git'</span>
 <span class="gp gp-VirtualEnv">(.venv)</span> <span class="gp">$ </span>pip<span class="w"> </span>install<span class="w"> </span>detectree2
 </pre></div>
 </div>
@@ -138,9 +138,9 @@ model from the <code class="docutils literal notranslate"><span class="pre">mode
 </div>
 <p>Set up the paths to the orthomosaic and corresponding manual crown data.</p>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="c1"># Set up input paths</span>
-<span class="n">site_path</span> <span class="o">=</span> <span class="s2">&quot;./Paracou&quot;</span> <span class="c1"># Example path</span>
-<span class="n">img_path</span> <span class="o">=</span> <span class="n">site_path</span> <span class="o">+</span> <span class="s2">&quot;/rgb/Paracou_RGB_2016_10cm.tif&quot;</span>
-<span class="n">crown_path</span> <span class="o">=</span> <span class="n">site_path</span> <span class="o">+</span> <span class="s2">&quot;/crowns/UpdatedCrowns8.gpkg&quot;</span>
+<span class="n">site_path</span> <span class="o">=</span> <span class="s2">"./Paracou"</span> <span class="c1"># Example path</span>
+<span class="n">img_path</span> <span class="o">=</span> <span class="n">site_path</span> <span class="o">+</span> <span class="s2">"/rgb/Paracou_RGB_2016_10cm.tif"</span>
+<span class="n">crown_path</span> <span class="o">=</span> <span class="n">site_path</span> <span class="o">+</span> <span class="s2">"/crowns/UpdatedCrowns8.gpkg"</span>
 
 <span class="c1"># Read in crowns and match CRS to the image</span>
 <span class="n">data</span> <span class="o">=</span> <span class="n">rasterio</span><span class="o">.</span><span class="n">open</span><span class="p">(</span><span class="n">img_path</span><span class="p">)</span>
@@ -154,10 +154,10 @@ model from the <code class="docutils literal notranslate"><span class="pre">mode
 <span class="n">tile_width</span> <span class="o">=</span> <span class="mi">40</span>
 <span class="n">tile_height</span> <span class="o">=</span> <span class="mi">40</span>
 <span class="n">threshold</span> <span class="o">=</span> <span class="mf">0.6</span>
-<span class="n">out_dir</span> <span class="o">=</span> <span class="n">site_path</span> <span class="o">+</span> <span class="s2">&quot;/tiles/&quot;</span>
+<span class="n">out_dir</span> <span class="o">=</span> <span class="n">site_path</span> <span class="o">+</span> <span class="s2">"/tiles/"</span>
 
 <span class="c1"># Tile the data for training</span>
-<span class="n">tile_data</span><span class="p">(</span><span class="n">img_path</span><span class="p">,</span> <span class="n">out_dir</span><span class="p">,</span> <span class="n">buffer</span><span class="p">,</span> <span class="n">tile_width</span><span class="p">,</span> <span class="n">tile_height</span><span class="p">,</span> <span class="n">crowns</span><span class="p">,</span> <span class="n">threshold</span><span class="p">,</span> <span class="n">mode</span><span class="o">=</span><span class="s2">&quot;rgb&quot;</span><span class="p">)</span>
+<span class="n">tile_data</span><span class="p">(</span><span class="n">img_path</span><span class="p">,</span> <span class="n">out_dir</span><span class="p">,</span> <span class="n">buffer</span><span class="p">,</span> <span class="n">tile_width</span><span class="p">,</span> <span class="n">tile_height</span><span class="p">,</span> <span class="n">crowns</span><span class="p">,</span> <span class="n">threshold</span><span class="p">,</span> <span class="n">mode</span><span class="o">=</span><span class="s2">"rgb"</span><span class="p">)</span>
 </pre></div>
 </div>
 <p>Finally, partition the tiled data into <cite>train</cite> and <cite>test</cite> sets.</p>
@@ -171,18 +171,18 @@ model from the <code class="docutils literal notranslate"><span class="pre">mode
 <p>Before training can commence, it is necessary to register the training data.</p>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">detectree2.models.train</span><span class="w"> </span><span class="kn">import</span> <span class="n">register_train_data</span><span class="p">,</span> <span class="n">MyTrainer</span><span class="p">,</span> <span class="n">setup_cfg</span>
 
-<span class="n">train_location</span> <span class="o">=</span> <span class="n">out_dir</span> <span class="o">+</span> <span class="s2">&quot;/train/&quot;</span>
-<span class="n">register_train_data</span><span class="p">(</span><span class="n">train_location</span><span class="p">,</span> <span class="s1">&#39;Paracou&#39;</span><span class="p">,</span> <span class="n">val_fold</span><span class="o">=</span><span class="mi">5</span><span class="p">)</span>
+<span class="n">train_location</span> <span class="o">=</span> <span class="n">out_dir</span> <span class="o">+</span> <span class="s2">"/train/"</span>
+<span class="n">register_train_data</span><span class="p">(</span><span class="n">train_location</span><span class="p">,</span> <span class="s1">'Paracou'</span><span class="p">,</span> <span class="n">val_fold</span><span class="o">=</span><span class="mi">5</span><span class="p">)</span>
 </pre></div>
 </div>
 <p>Next, we configure the model. We use a <code class="docutils literal notranslate"><span class="pre">base_model</span></code> from Detectron2’s model zoo, which provides a pre-trained backbone to speed up training.</p>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="c1"># Set the base (pre-trained) model from the detectron2 model_zoo</span>
-<span class="n">base_model</span> <span class="o">=</span> <span class="s2">&quot;COCO-InstanceSegmentation/mask_rcnn_R_101_FPN_3x.yaml&quot;</span>
+<span class="n">base_model</span> <span class="o">=</span> <span class="s2">"COCO-InstanceSegmentation/mask_rcnn_R_101_FPN_3x.yaml"</span>
 
-<span class="n">trains</span> <span class="o">=</span> <span class="p">(</span><span class="s2">&quot;Paracou_train&quot;</span><span class="p">,)</span> <span class="c1"># Registered train data</span>
-<span class="n">tests</span> <span class="o">=</span> <span class="p">(</span><span class="s2">&quot;Paracou_val&quot;</span><span class="p">,)</span>   <span class="c1"># Registered validation data</span>
+<span class="n">trains</span> <span class="o">=</span> <span class="p">(</span><span class="s2">"Paracou_train"</span><span class="p">,)</span> <span class="c1"># Registered train data</span>
+<span class="n">tests</span> <span class="o">=</span> <span class="p">(</span><span class="s2">"Paracou_val"</span><span class="p">,)</span>   <span class="c1"># Registered validation data</span>
 
-<span class="n">model_output_dir</span> <span class="o">=</span> <span class="s2">&quot;./train_outputs&quot;</span>
+<span class="n">model_output_dir</span> <span class="o">=</span> <span class="s2">"./train_outputs"</span>
 
 <span class="n">cfg</span> <span class="o">=</span> <span class="n">setup_cfg</span><span class="p">(</span><span class="n">base_model</span><span class="p">,</span> <span class="n">trains</span><span class="p">,</span> <span class="n">tests</span><span class="p">,</span> <span class="n">workers</span><span class="o">=</span><span class="mi">4</span><span class="p">,</span> <span class="n">eval_period</span><span class="o">=</span><span class="mi">100</span><span class="p">,</span> <span class="n">max_iter</span><span class="o">=</span><span class="mi">3000</span><span class="p">,</span> <span class="n">out_dir</span><span class="o">=</span><span class="n">model_output_dir</span><span class="p">)</span>
 </pre></div>
@@ -203,8 +203,8 @@ model from the <code class="docutils literal notranslate"><span class="pre">mode
 <span class="kn">from</span><span class="w"> </span><span class="nn">detectron2.engine</span><span class="w"> </span><span class="kn">import</span> <span class="n">DefaultPredictor</span>
 
 <span class="c1"># Path to the full orthomosaic</span>
-<span class="n">img_path</span> <span class="o">=</span> <span class="n">site_path</span> <span class="o">+</span> <span class="s2">&quot;/rgb/Paracou_RGB_2016_10cm.tif&quot;</span>
-<span class="n">pred_tiles_path</span> <span class="o">=</span> <span class="n">site_path</span> <span class="o">+</span> <span class="s2">&quot;/tiles_pred/&quot;</span>
+<span class="n">img_path</span> <span class="o">=</span> <span class="n">site_path</span> <span class="o">+</span> <span class="s2">"/rgb/Paracou_RGB_2016_10cm.tif"</span>
+<span class="n">pred_tiles_path</span> <span class="o">=</span> <span class="n">site_path</span> <span class="o">+</span> <span class="s2">"/tiles_pred/"</span>
 
 <span class="c1"># Specify tiling parameters (should be similar to training)</span>
 <span class="n">buffer</span> <span class="o">=</span> <span class="mi">30</span>
@@ -217,7 +217,7 @@ model from the <code class="docutils literal notranslate"><span class="pre">mode
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="c1"># You can use your own trained model or download a pre-trained one</span>
 <span class="c1"># !wget https://zenodo.org/records/15863800/files/250312_flexi.pth</span>
 
-<span class="n">trained_model</span> <span class="o">=</span> <span class="s2">&quot;./230103_randresize_full.pth&quot;</span>
+<span class="n">trained_model</span> <span class="o">=</span> <span class="s2">"./230103_randresize_full.pth"</span>
 <span class="n">cfg</span> <span class="o">=</span> <span class="n">setup_cfg</span><span class="p">(</span><span class="n">update_model</span><span class="o">=</span><span class="n">trained_model</span><span class="p">)</span>
 <span class="n">predictor</span> <span class="o">=</span> <span class="n">DefaultPredictor</span><span class="p">(</span><span class="n">cfg</span><span class="p">)</span>
 <span class="n">predict_on_data</span><span class="p">(</span><span class="n">pred_tiles_path</span><span class="p">,</span> <span class="n">predictor</span><span class="p">)</span>
@@ -225,10 +225,10 @@ model from the <code class="docutils literal notranslate"><span class="pre">mode
 </div>
 <p>Once predictions are made on the tiles, project them back into geographic space, stitch them together, and clean up overlapping predictions.</p>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="c1"># Project tile predictions to geo-referenced crowns</span>
-<span class="n">project_to_geojson</span><span class="p">(</span><span class="n">pred_tiles_path</span><span class="p">,</span> <span class="n">pred_tiles_path</span> <span class="o">+</span> <span class="s2">&quot;predictions/&quot;</span><span class="p">,</span> <span class="n">pred_tiles_path</span> <span class="o">+</span> <span class="s2">&quot;predictions_geo/&quot;</span><span class="p">)</span>
+<span class="n">project_to_geojson</span><span class="p">(</span><span class="n">pred_tiles_path</span><span class="p">,</span> <span class="n">pred_tiles_path</span> <span class="o">+</span> <span class="s2">"predictions/"</span><span class="p">,</span> <span class="n">pred_tiles_path</span> <span class="o">+</span> <span class="s2">"predictions_geo/"</span><span class="p">)</span>
 
 <span class="c1"># Stitch and clean crowns</span>
-<span class="n">crowns</span> <span class="o">=</span> <span class="n">stitch_crowns</span><span class="p">(</span><span class="n">pred_tiles_path</span> <span class="o">+</span> <span class="s2">&quot;predictions_geo/&quot;</span><span class="p">)</span>
+<span class="n">crowns</span> <span class="o">=</span> <span class="n">stitch_crowns</span><span class="p">(</span><span class="n">pred_tiles_path</span> <span class="o">+</span> <span class="s2">"predictions_geo/"</span><span class="p">)</span>
 <span class="n">clean</span> <span class="o">=</span> <span class="n">clean_crowns</span><span class="p">(</span><span class="n">crowns</span><span class="p">,</span> <span class="mf">0.6</span><span class="p">,</span> <span class="n">confidence</span><span class="o">=</span><span class="mf">0.5</span><span class="p">)</span> <span class="c1"># Filter low-confidence and overlapping crowns</span>
 </pre></div>
 </div>
@@ -240,7 +240,7 @@ model from the <code class="docutils literal notranslate"><span class="pre">mode
 <span class="n">clean</span> <span class="o">=</span> <span class="n">clean</span><span class="o">.</span><span class="n">set_geometry</span><span class="p">(</span><span class="n">clean</span><span class="o">.</span><span class="n">simplify</span><span class="p">(</span><span class="mf">0.3</span><span class="p">))</span>
 
 <span class="c1"># Save to file</span>
-<span class="n">clean</span><span class="o">.</span><span class="n">to_file</span><span class="p">(</span><span class="n">site_path</span> <span class="o">+</span> <span class="s2">&quot;/crowns_out.gpkg&quot;</span><span class="p">,</span> <span class="n">driver</span><span class="o">=</span><span class="s2">&quot;GPKG&quot;</span><span class="p">)</span>
+<span class="n">clean</span><span class="o">.</span><span class="n">to_file</span><span class="p">(</span><span class="n">site_path</span> <span class="o">+</span> <span class="s2">"/crowns_out.gpkg"</span><span class="p">,</span> <span class="n">driver</span><span class="o">=</span><span class="s2">"GPKG"</span><span class="p">)</span>
 </pre></div>
 </div>
 <p>You can now view the <code class="docutils literal notranslate"><span class="pre">crowns_out.gpkg</span></code> file in QGIS or ArcGIS to see your results.</p>

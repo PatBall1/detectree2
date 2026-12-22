@@ -342,12 +342,12 @@ This can be done simply with the <code class="docutils literal notranslate"><spa
 <span class="c1"># or run on the files that have changed:</span>
 
 <span class="n">git</span> <span class="n">add</span> <span class="o">-</span><span class="n">u</span>  <span class="c1"># e.g</span>
-<span class="n">git</span> <span class="n">commit</span> <span class="o">-</span><span class="n">m</span> <span class="s2">&quot;your message&quot;</span>
+<span class="n">git</span> <span class="n">commit</span> <span class="o">-</span><span class="n">m</span> <span class="s2">"your message"</span>
 </pre></div>
 </div>
 <p>If tests do not pass, correct errors and then do <code class="docutils literal notranslate"><span class="pre">git</span> <span class="pre">add</span> <span class="pre">-u</span></code> again so that changes are staged.</p>
 <p>If it is desirable to avoid pre-commit hooks:</p>
-<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">git</span> <span class="n">commit</span> <span class="o">-</span><span class="n">m</span> <span class="s2">&quot;your message&quot;</span> <span class="o">--</span><span class="n">no</span><span class="o">-</span><span class="n">verify</span>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">git</span> <span class="n">commit</span> <span class="o">-</span><span class="n">m</span> <span class="s2">"your message"</span> <span class="o">--</span><span class="n">no</span><span class="o">-</span><span class="n">verify</span>
 </pre></div>
 </div>
 <p>With checks configured in the <cite>.pre-commit-config.yaml</cite> file in the project root. Note that a commit will not be made unless the tests pass. This generally has the effect of improving the quality of individual commits without needing to rely too much on server side checks for code quality.</p>
@@ -430,7 +430,7 @@ This can be done simply with the <code class="docutils literal notranslate"><spa
 <span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
 
 
-<span class="c1"># Python&#39;s official `style`</span>
+<span class="c1"># Python's official `style`</span>
 
 <span class="k">def</span><span class="w"> </span><span class="nf">tile_data</span><span class="p">(</span><span class="n">data</span><span class="p">:</span> <span class="n">DatasetReader</span><span class="p">,</span> <span class="n">out_dir</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">buffer</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">30</span><span class="p">,</span> <span class="n">tile_width</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">200</span><span class="p">,</span> <span class="n">tile_height</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">200</span><span class="p">,</span>
               <span class="n">dtype_bool</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">False</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
@@ -497,7 +497,7 @@ This can be done simply with the <code class="docutils literal notranslate"><spa
 <section id="tests">
 <h2><a class="toc-backref" href="#id42" role="doc-backlink">Tests</a><a class="headerlink" href="#tests" title="Link to this heading"></a></h2>
 <p>Test-driven development stipulates that tests should be written as new features are introduced to the code. To run the tests simply do:</p>
-<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="c1"># install Pytest if haven&#39;t already done so.</span>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="c1"># install Pytest if haven't already done so.</span>
 <span class="n">pip</span> <span class="n">install</span> <span class="n">pytest</span>
 <span class="c1"># pytest should be run from the project root:</span>
 <span class="n">pytest</span> <span class="o">.</span>
