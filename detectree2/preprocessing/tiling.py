@@ -596,7 +596,30 @@ def _calculate_tile_placements(
             )
             return _calculate_tile_placements(img_path, buffer, tile_width, tile_height)
 
+        if len(crowns) == 0:
+            # total_bounds on an empty GeoDataFrame is all-NaN, which crashes
+            # math.ceil() below. There is nothing to adaptively place tiles
+            # around, so there is nothing to tile -- distinct from crowns is
+            # None (grid placement is for predicting on unlabelled data; an
+            # empty *labelled* set for training has zero signal either way).
+            logger.warning("tile_placement=\"adaptive\" but crowns is empty -- no tiles to place.")
+            return []
+
         logger.info("Starting Union of Crowns")
+        invalid = ~crowns.geometry.is_valid
+        if invalid.any():
+            # unary_union/union_all raise GEOSException on invalid input
+            # (e.g. self-intersections -- real, common in hand-digitized
+            # crowns, not a sign of corrupted data). Repair a copy rather
+            # than crash; the caller's own crowns GeoDataFrame is untouched.
+            logger.warning(
+                "%d/%d crowns have invalid geometry (self-intersections etc.) -- "
+                "repairing a copy with make_valid() before unioning.",
+                int(invalid.sum()), len(crowns),
+            )
+            from shapely.validation import make_valid
+            crowns = crowns.copy()
+            crowns.loc[invalid, "geometry"] = crowns.loc[invalid, "geometry"].apply(make_valid)
         if gpd.__version__.startswith("1."):
             unioned_crowns = crowns.union_all()
         else:
@@ -833,10 +856,16 @@ def tile_data(
 
     tile_coordinates = _calculate_tile_placements(img_path, buffer, tile_width, tile_height, crowns, tile_placement,
                                                   overlapping_tiles)
-    image_statistics = calculate_image_statistics(img_path,
-                                                  values_to_ignore=additional_nodata,
-                                                  mode=mode,
-                                                  ignore_bands_indices=ignore_bands_indices)
+    # Only the multispectral path (process_tile_ms) reads these. process_tile
+    # (RGB) accepts and ignores them, and computing them means reading the whole
+    # raster when random-window sampling fails: hours and ~100 GB of RAM on a
+    # 3,400 ha orthomosaic (sepilok_east) for a value nothing uses.
+    image_statistics = None
+    if mode == "ms":
+        image_statistics = calculate_image_statistics(img_path,
+                                                      values_to_ignore=additional_nodata,
+                                                      mode=mode,
+                                                      ignore_bands_indices=ignore_bands_indices)
 
     tile_args = [
         (img_path, out_dir, buffer, tile_width, tile_height, dtype_bool, minx, miny, crs, tilename, crowns, threshold,
@@ -857,7 +886,10 @@ def tile_data(
 
     if multithreaded:
         total_tiles = len(tile_args)
-        with concurrent.futures.ProcessPoolExecutor() as executor:
+        # Default is one worker per CPU (256 on a shared server); cap it with
+        # DETECTREE2_TILE_WORKERS.
+        with concurrent.futures.ProcessPoolExecutor(
+                max_workers=int(os.environ.get("DETECTREE2_TILE_WORKERS", "0")) or None) as executor:
             futures = [executor.submit(process_tile_train_helper, arg) for arg in tile_args]
             with tqdm(total=total_tiles) as pbar:
                 for future in concurrent.futures.as_completed(futures):
