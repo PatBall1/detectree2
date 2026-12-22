@@ -952,12 +952,13 @@ def remove_registered_data(name="tree"):
         MetadataCatalog.remove(name + "_" + d)
 
 
-def register_test_data(test_location, name="tree"):
+def register_test_data(test_location, name="tree", class_mapping_file=None):
     """Register data for testing.
 
     Args:
         test_location: directory containing test data
         name: string to name data
+        class_mapping_file: Path to the class mapping file (json or pickle).
     """
     d = "test"
 
