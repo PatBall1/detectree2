@@ -273,7 +273,7 @@ def process_tile(img_path: str,
                     rgb = rgb.astype(np.uint8)
                 else:
                     rgb = rgb.astype(np.float32)
-                np.clip(rgb, 0, 255, out=rgb)  # type: ignore[call-arg]
+                np.clip(rgb, 0, 255, out=rgb)  # type: ignore[call-arg, type-var]
 
             cv2.imwrite(str(out_path_root.with_suffix(".png").resolve()), rgb.astype(np.uint8))
 
