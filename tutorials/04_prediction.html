@@ -150,6 +150,16 @@ predictions with lower confidence).</p>
 <span class="n">clean</span> <span class="o">=</span> <span class="n">clean_crowns</span><span class="p">(</span><span class="n">crowns</span><span class="p">,</span> <span class="mf">0.6</span><span class="p">,</span> <span class="n">confidence</span><span class="o">=</span><span class="mi">0</span><span class="p">)</span> <span class="c1"># set a confidence&gt;0 to filter out less confident crowns</span>
 </pre></div>
 </div>
+<p><code class="docutils literal notranslate"><span class="pre">clean_crowns</span></code> has two ways of resolving overlaps, chosen with <code class="docutils literal notranslate"><span class="pre">method</span></code>. The default, <code class="docutils literal notranslate"><span class="pre">&quot;union_find&quot;</span></code>, groups
+crowns that are linked through a chain of overlaps and keeps only the most confident crown in each group; it removes
+more crowns, so follow it with <code class="docutils literal notranslate"><span class="pre">post_clean</span></code> to fill the gaps it leaves. <code class="docutils literal notranslate"><span class="pre">method=&quot;nms&quot;</span></code> (greedy non-maximum
+suppression) removes a crown only when it directly overlaps a more confident crown that is kept, so it retains more
+crowns where predictions overlap heavily.</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">clean</span> <span class="o">=</span> <span class="n">clean_crowns</span><span class="p">(</span><span class="n">crowns</span><span class="p">,</span> <span class="mf">0.6</span><span class="p">,</span> <span class="n">confidence</span><span class="o">=</span><span class="mi">0</span><span class="p">,</span> <span class="n">method</span><span class="o">=</span><span class="s2">"nms"</span><span class="p">)</span>
+</pre></div>
+</div>
+<p>If <code class="docutils literal notranslate"><span class="pre">post_clean</span></code> is used afterwards, give it the same <code class="docutils literal notranslate"><span class="pre">method</span></code>; it re-cleans the crowns it adds back and uses
+<code class="docutils literal notranslate"><span class="pre">&quot;union_find&quot;</span></code> unless told otherwise.</p>
 <p>By default the <code class="docutils literal notranslate"><span class="pre">clean_crowns</span></code> function will remove crowns with a confidence of less than 20%. The above ‘clean’ crowns
 includes crowns of all confidence scores (0%-100%) as <code class="docutils literal notranslate"><span class="pre">confidence=0</span></code>. It is likely that crowns with very low
 confidence will be poor quality so it is usually preferable to filter these out. A suitable threshold can be determined

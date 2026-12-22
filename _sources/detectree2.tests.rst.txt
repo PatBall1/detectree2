@@ -36,6 +36,14 @@ detectree2.tests.test\_models module
    :undoc-members:
    :show-inheritance:
 
+detectree2.tests.test\_outputs module
+-------------------------------------
+
+.. automodule:: detectree2.tests.test_outputs
+   :members:
+   :undoc-members:
+   :show-inheritance:
+
 detectree2.tests.test\_predict module
 -------------------------------------
 
